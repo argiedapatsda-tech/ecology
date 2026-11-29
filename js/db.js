@@ -11,7 +11,9 @@
     const app = firebase.initializeApp(window.FIREBASE_CONFIG), auth = firebase.auth(), db = firebase.database();
     let offset = 0, uid = null;
     db.ref('.info/serverTimeOffset').on('value', s => { offset = s.val() || 0; });
-    db.ref('.info/connected').on('value', s => setOnline(!!s.val()));
+    let seen = false;   // Firebase says 'not connected' for a moment while it starts: only warn if it really drops
+    db.ref('.info/connected').on('value', s => { if (s.val()) { seen = true; setOnline(true); } else if (seen) setOnline(false); });
+    setTimeout(() => { if (!seen) setOnline(false); }, 8000);
     const ready = new Promise(res => { auth.onAuthStateChanged(u => { if (u) { uid = u.uid; res(u); } }); auth.signInAnonymously().catch(e => console.warn('auth', e)); });
     const R = p => db.ref('ranger/' + String(p).replace(/^\/+/, ''));
     const isMeta = p => /^sessions\/[^/]+\/meta$/.test(p);
