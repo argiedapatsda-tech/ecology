@@ -142,3 +142,14 @@ function renderWs() {
 // online: answer keys are not on the website (students could open them)
 document.addEventListener('DOMContentLoaded', () => { if (window.DB && DB.mode === 'online') { document.querySelectorAll('a[href*="Answer-Key"], a[href*="ANSWER-KEY"]').forEach(a => a.remove()); const n = document.getElementById('keyNote'); if (n) n.style.display = ''; } });
 if (document.readyState !== 'loading' && window.DB && DB.mode === 'online') { document.querySelectorAll('a[href*="Answer-Key"], a[href*="ANSWER-KEY"]').forEach(a => a.remove()); const n = document.getElementById('keyNote'); if (n) n.style.display = ''; }
+
+// copy buttons: link, code, or a ready-to-send message with both (works on github.io https and localhost)
+async function copyJoin(what, btn) {
+  const host = $('joinUrl').textContent.trim(), url = (/^(localhost|\d)/.test(host) ? 'http://' : 'https://') + host, code = $('joinCode').textContent.trim();
+  const text = what === 'url' ? url : what === 'code' ? code : `Ranger Files: open ${url} and type the class code ${code}`;
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    const t = document.createElement('textarea'); t.value = text; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); try { ok = document.execCommand('copy'); } catch (e2) {} t.remove(); }
+  const old = btn.textContent; btn.textContent = ok ? 'Copied ✓' : 'Select & copy'; btn.classList.toggle('done', ok); setTimeout(() => { btn.textContent = old; btn.classList.remove('done'); }, 1800);
+  toast(ok ? 'Copied: ' + text : 'Could not copy automatically', ok);
+}
