@@ -21,7 +21,7 @@
         const hay = s.hayYears > 0;
         const eaten = hay ? need * 0.3 : Math.min(need, 0.55 * open) ;
         const f = hay ? 1 : (need > 0 ? eaten / need : 1);
-                const births = N * 0.345 * f * f;
+                const births = s.noMales ? 0 : N * 0.345 * f * f;   // after the crash: one male left, no calves
         const starve = N * (0.04 + 1.25 * Math.pow(1 - f, 1.5));
         s.fLast = f;
         const kill = s.W * 22 * N / (N + 250);
@@ -44,6 +44,8 @@
       if (s.N < 2) s.N = 0;
       s.N = Math.round(s.N);
       const drop = N0 > 50 ? (N0 - s.N) / N0 : 0; s.maxDrop = Math.max(s.maxDrop, drop);
+      s.peak = Math.max(s.peak || 0, s.N); if (s.peak > 1000 && s.N < 60) s.noMales = true;   /* after the crash only one male was left: no more calves */
+      if (s.noMales) s.N = Math.floor(s.N * 0.88);
       s.t++;
       return { starve: Math.round(starveT), kill: Math.round(killT), hunt: Math.round(huntT), ship: Math.round(ship), drop };
     },

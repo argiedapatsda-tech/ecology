@@ -188,19 +188,19 @@ async function briefing() {
 }
 
 async function simulate(mode) {
-  running = true; fired = {}; flags = mode === 'observe' ? {} : Object.assign({}, flags.fence ? { fence: 1 } : {}); S = C.init(mode === 'observe' ? {} : ctl); series = freshSeries(); dots = []; drawAll(); renderGauges(); if (VIEW().reset) VIEW().reset(); feedUpdate();
+  running = true; fired = {}; flags = mode === 'observe' ? {} : Object.assign({}, flags.fence ? { fence: 1 } : {}); S = C.init(mode === 'observe' ? (C.histCtl || {}) : ctl); series = freshSeries(); dots = []; drawAll(); renderGauges(); if (VIEW().reset) VIEW().reset(); feedUpdate();
   const R = mode === 'observe' ? ENGINE.rng(CID === 'herd' ? 6 : 1) : Math.random;
   const base = CID === 'paddy' ? 1500 : 850;
   while (S.t < C.steps && running) {
     for (const a of C.alerts) {
       if (a.event && a.warn && a.at !== undefined && S.t === a.at - 1 && !fired['w' + a.id]) { fired['w' + a.id] = 1; sfx('alarm'); toast(`${ic('alert')} <b>Warning:</b> ${a.warn}`, false, 7000); }
       if (fired[a.id]) continue; const hit = a.at !== undefined ? S.t === a.at : (a.when && a.when(S)); if (!hit) continue;
-      if (a.skip && a.skip(S, mode === 'observe' ? {} : ctl)) { fired[a.id] = 1; continue; }   /* e.g. no wolves released -> no wolf attack on the ranch */
+      if (a.skip && a.skip(S, mode === 'observe' ? (C.histCtl || {}) : ctl)) { fired[a.id] = 1; continue; }   /* e.g. no wolves released -> no wolf attack on the ranch */
       if (a.event) { fired[a.id] = 1; await eventCard(a); a.fx(S); const ea = SC && SC.alerts && SC.alerts[a.id]; if (ea && ea.story) await moment(ea.story, { tag: 'Disaster · ' + when() }); }
       else if (mode === 'mission') { fired[a.id] = 1; await alertCard(a); }
     }
     if (!running) return;
-    const before = C.view(S).main, info = C.step(S, mode === 'observe' ? {} : ctl, R) || {};
+    const before = C.view(S).main, info = C.step(S, mode === 'observe' ? (C.histCtl || {}) : ctl, R) || {};
     series.main.push(C.view(S).main); series.food.push(C.view(S).food); series.other.push(C.view(S).pred);
     if (info.ev && info.ev.length) { const e = info.ev[0]; series.ev.push([S.t, e.name]); hitFx(); toast(`${ic('alert')} <b>${e.name}!</b> ${e.why || ''} West herd −${e.lostA}, east herd −${e.lostB}.`, false, 8000); if (SC && SC.events[e.name]) await moment(SC.events[e.name], { tag: 'Disaster · ' + when(), n: Math.min(e.lostA, 6) }); }
     if (CID === 'island' && info.drop > 0.35) { series.ev.push([S.t, 'starvation']); hitFx(); toast(`${ic('alert')} <b>Mass starvation.</b> ${fmt(info.starve)} reindeer died this year.`); }
@@ -299,7 +299,7 @@ async function alertCard(a) {
     const t = setInterval(() => { if (done) return; left--; if ($('cd')) $('cd').textContent = left; if (left <= 5) sfx('tick'); if (left <= 0) { pick(a.timeout, true); } }, 1000);
     function pick(i, late) {   // SUSPENSE: choose -> watch what happens -> only then the verdict
       if (done) return; done = true; clearInterval(t); a.opts[i].fx(S); sfx(late ? 'bad' : 'click');
-      saveAnswer(`em_${a.id}_${tries}`, { stage: 'Emergency', q: a.title + ' (attempt ' + tries + ')', pick: a.opts[i].t + (late ? ' (too slow)' : '') });
+      { const af = sa && sa.after || [], gi = af.findIndex(x => x && x.tone === 'good'); saveAnswer(`em_${a.id}_${tries}`, { stage: 'Emergency', q: a.title + ' (attempt ' + tries + ')', pick: a.opts[i].t + (late ? ' (too slow)' : ''), ...(gi >= 0 ? { ok: i === gi, correct: a.opts[gi].t } : {}) }); }
       document.querySelectorAll('#aOpts .opt').forEach(b => { if (+b.dataset.i === i) b.classList.add('chosen'); b.style.pointerEvents = 'none'; });
       setTimeout(async () => {
         closeModal(); renderGauges(); report({ emergency: null });
@@ -344,6 +344,7 @@ async function result() {
   for (let i = 0; i < goals.length; i++) { const el = $('rc' + i); el.classList.add('wait'); sfx('tick'); await sleep(900); el.classList.remove('wait'); el.classList.add(goals[i].ok ? 'ok' : 'bad'); el.querySelector('.st').innerHTML = ic(goals[i].ok ? 'check' : 'x'); sfx(goals[i].ok ? 'good' : 'bad'); await sleep(300); }
   const pe = $('rcp'); pe.classList.add('wait'); await sleep(800); pe.classList.remove('wait'); pe.classList.add(predOk ? 'ok' : 'bad'); pe.querySelector('.st').innerHTML = ic(predOk ? 'check' : 'x'); sfx(predOk ? 'good' : 'bad');
   await sleep(400);
+  DB.update(P(`answers/${TID}/predict_${tries}`), { ok: predOk, correct: okShapes.map(k => CURVES[k][0]).join(' or ') });
   saveAnswer(`result_${tries}`, { stage: 'Result', q: 'Attempt ' + tries, pick: ok ? 'SOLVED' : 'FAILED', ok, plan: planText(), shape: CURVES[shape][0], predOk });
   DB.push(P('log'), { tid: TID, kind: ok ? 'solved' : 'failed', tries, at: DB.now() });
   report({ last: ok ? 'solved' : 'failed', solved: ok, tries }, true);
@@ -382,7 +383,7 @@ function caseFile() {
     <div class="head">${head}!</div>
     <div class="cols"><div class="pimg">${teamPhoto(TID)}<span class="pstamp" style="color:#1f7a5c;border-color:#1f7a5c">SOLVED</span><div class="cap">Rangers ${esc(NAMES.join(', '))} after closing ${f.code}, “${INFO.title}”.</div></div>
     <div><p><b>${esc(f.place)}.</b> A team of three rangers solved the case of ${esc(INFO.title.toLowerCase())} after ${tries} attempt${tries > 1 ? 's' : ''}. Their winning plan: ${esc(planText().toLowerCase())}.</p>
-    <p>Before they ran it, the team predicted the graph would show “${CURVES[predPick] ? CURVES[predPick][0].toLowerCase() : '?'}”. ${lastPred ? 'They were right.' : 'The real curve surprised them.'} They answered ${qR} of ${qN} investigation questions correctly.</p>
+    <p>Before they ran it, the team predicted the graph would show “${CURVES[predPick] ? CURVES[predPick][0].replace(/\s*\(.*\)/, '').toLowerCase() : '?'}”. ${lastPred ? 'They were right.' : 'The real curve surprised them.'} They answered ${qR} of ${qN} investigation questions correctly.</p>
     <canvas id="fileGraph"></canvas></div></div>
     <div class="stats"><div>Mission<b>Solved</b></div><div>Attempts<b>${tries}</b></div><div>Prediction<b>${lastPred ? 'Correct' : 'Missed'}</b></div><div>Stars<b>${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</b></div></div>`;
   $('fileRep').innerHTML = INFO.reporter.map(r => `<li>${r}</li>`).join('');
@@ -404,7 +405,8 @@ function renderGauges() { if (!S) return; let h = '';
   if (CID === 'island') { h = `<div class="g"><label><span>Lichen cover</span><b>${Math.round(S.L * 100)}%</b></label>${bar(S.L)}</div><div class="g"><label><span>Food per reindeer</span><b>${S.fLast === undefined || S.fLast > .95 ? 'plenty' : S.fLast > .7 ? 'getting low' : 'starving'}</b></label>${bar(S.fLast === undefined ? 1 : S.fLast)}</div><div class="g"><label><span>Wolves</span><b>${Math.round(S.W)}</b></label>${bar(S.W / 30, 'var(--coral)')}</div>`; }
   if (CID === 'paddy') { h = `<div class="g"><label><span>Rice crop health</span><b>${Math.round(S.Rc * 100)}%</b></label>${bar(S.Rc)}</div><div class="g"><label><span>Frogs</span><b>${Math.round(S.F * 100)}%</b></label>${bar(S.F)}</div><div class="g"><label><span>Ducks</span><b>${S.poisoned ? 'poisoned' : S.D ? S.D + ' flock' + (S.D > 1 ? 's' : '') : 'none'}</b></label>${bar(S.D / 2, '#e8e2d0')}</div>`; }
   if (CID === 'herd') { const f = C.view(S).food; h = `<div class="g"><label><span>East herd</span><b>${S.B}</b></label>${bar(S.B / 80, 'var(--teal)')}</div><div class="g"><label><span>Food in west forest</span><b>${f > .95 ? 'plenty' : f > .7 ? 'getting low' : 'short'}</b></label>${bar(f)}</div><div class="g"><label><span>Overpass</span><b>${S.linked ? 'open' : ctl.corridor && phase !== 'observe' ? 'building…' : 'none'}</b></label>${bar(S.linked ? 1 : ctl.corridor && phase !== 'observe' ? Math.min(1, S.t / 4) : 0, 'var(--teal)')}</div>`; }
-  if (!h) { const v = C.view(S); h = `<div class="g"><label><span>${INFO.foodName}</span><b>${Math.round(Math.max(0, Math.min(1, v.food)) * 100)}%</b></label>${bar(v.food)}</div>` + (INFO.predName ? `<div class="g"><label><span>${INFO.predName[0].toUpperCase() + INFO.predName.slice(1)}</span><b>${fmt(v.pred)}</b></label>${bar(Math.min(1, v.pred / 100), 'var(--coral)')}</div>` : ''); }
+  if (CID === 'lynx') { h = `<div class="g"><label><span>Lynx</span><b>${(S.L || 0).toFixed(1)} thousand</b></label>${bar(Math.min(1, (S.L || 0) / 25), 'var(--teal)')}</div><div class="g"><label><span>Pelts sold so far</span><b>${Math.round(S.pelts || 0)} thousand</b></label>${bar(Math.min(1, (S.pelts || 0) / 90), 'var(--coral)')}</div>`; }
+  if (!h) { const v = C.view(S); h = `<div class="g"><label><span>${((GUIDE[CID] || {}).second || INFO.foodName).replace(/ %$/, '')}</span><b>${Math.round(Math.max(0, Math.min(1, v.food)) * 100)}%</b></label>${bar(v.food)}</div>` + (INFO.predName ? `<div class="g"><label><span>${INFO.predName[0].toUpperCase() + INFO.predName.slice(1)}</span><b>${fmt(v.pred)}</b></label>${bar(Math.min(1, v.pred / 100), 'var(--coral)')}</div>` : ''); }
   $('gauges').innerHTML = h;
 }
 function legend() {
@@ -426,17 +428,18 @@ const GUIDE = {
   locust: { main: 'Locust swarm', mainTxt: 'how big the locust swarm is (the swarm index: 0 = no swarm)', second: 'Crops left %', secondTxt: 'how much of the farm crops are still in the fields.' },
   starfish: { main: 'Starfish per hectare', mainTxt: 'how many crown-of-thorns starfish there are on each hectare of reef', second: 'Coral %', secondTxt: 'how much living coral is left on the reef. Starfish eat coral.' }
 };
+function histName() { return CID === 'lynx' ? 'Light trapping' : 'No rangers'; }
 function rightTick(g) { return CID === 'lynx' ? Math.round(g * 25 / 4) + 'k' : g * 25 + '%'; }
 function graphGuide() {
   const G = GUIDE[CID]; if (!G) return;
   infoCard({ tag: 'How to read the graph', title: 'How to read the graph', btn: 'GOT IT', body: `<div style="font-size:16px;line-height:1.5">
     <p><span style="display:inline-block;width:26px;height:4px;background:#f2b544;vertical-align:middle;margin-right:8px;border-radius:2px"></span><b>Gold line, ${G.main}:</b> ${G.mainTxt}. This is <b>your team's simulation</b>. Read it on the <b>left</b> numbers.</p>
-    ${hist ? `<p><span style="display:inline-block;width:26px;height:4px;background:#c3cac4;vertical-align:middle;margin-right:8px;border-radius:2px"></span><b>Grey line, No rangers:</b> what really happened when nobody did anything. Compare: if your gold line ends better than the grey line, your plan worked.</p>` : ''}
+    ${hist ? `<p><span style="display:inline-block;width:26px;height:4px;background:#c3cac4;vertical-align:middle;margin-right:8px;border-radius:2px"></span><b>Grey line, ${histName()}:</b> ${CID === 'lynx' ? 'what really happened in the fur-trade years, with light trapping' : 'what really happened when nobody did anything'}. Compare: if your gold line ends better than the grey line, your plan worked.</p>` : ''}
     ${G.other ? `<p><span style="display:inline-block;width:26px;height:4px;background:#f07b5e;vertical-align:middle;margin-right:8px;border-radius:2px"></span><b>Red line, ${G.other}:</b> ${G.otherTxt}</p>` : ''}
     <p><span style="display:inline-block;width:26px;height:0;border-top:4px dashed #4fc3ae;vertical-align:middle;margin-right:8px"></span><b>Teal dashed line, ${G.second}:</b> ${G.secondTxt} Read it on the <b>right</b> numbers (teal).</p>
     <p style="color:var(--mut);font-size:14px">Faint gold lines are your team's earlier tries. Red triangles at the top mark disasters and emergencies.</p></div>` });
 }
-function legendHtml(big) { return `<span><i style="background:var(--amb)"></i>${big ? 'Your winning run' : phase === 'observe' ? 'History replay' : 'Your run'}</span>${hist ? '<span><i style="background:#c3cac4"></i>No rangers (real history)</span>' : ''}<span><i style="background:var(--teal)"></i>${(GUIDE[CID] || {}).second || INFO.foodName} (right scale)</span>${CID === 'herd' ? '<span><i style="background:var(--coral)"></i>East herd</span>' : INFO.predName && CID !== 'island' ? `<span><i style="background:var(--coral)"></i>${INFO.predName}</span>` : ''}${INFO.real ? '<span><b style="color:#fff">◆</b> real count</span>' : ''}`; }
+function legendHtml(big) { return `<span><i style="background:var(--amb)"></i>${big ? 'Your winning run' : phase === 'observe' ? 'History replay' : 'Your run'}</span>${hist ? `<span><i style="background:#c3cac4"></i>${histName()} (real history)</span>` : ''}<span><i style="background:var(--teal)"></i>${(GUIDE[CID] || {}).second || INFO.foodName} (right scale)</span>${CID === 'herd' ? '<span><i style="background:var(--coral)"></i>East herd</span>' : ''}${INFO.real ? '<span><b style="color:#fff">◆</b> real count</span>' : ''}`; }
 function renderLive() {
   const v = C.view(S); $('vN').textContent = CID === 'paddy' || (shownN < 100 && shownN % 1) ? shownN.toFixed(1) : fmt(shownN);
   $('vYear').textContent = CID === 'paddy' ? `MONTH ${S.t} · CROP ${Math.min(3, Math.floor(Math.max(0, S.t - 1) / 4) + 1)}` : C.months ? `${C.months[Math.min(11, S.t)].toUpperCase()} · MONTH ${S.t}` : C.unit === 'Month' ? `MONTH ${S.t}` : `${C.unit.toUpperCase()} ${C.year0 + S.t}`;
@@ -457,6 +460,7 @@ function drawGraph(c, big, live, paper) {
   const cur = series ? series.main.slice() : []; if (live && cur.length) cur[cur.length - 1] = shownN;
   const OTHER = CID === 'herd', all = [...cur, ...(hist ? hist.main : []), ...attempts.flat(), ...(OTHER && series ? series.other : []), ...(OTHER && hist ? hist.other : []), ...(INFO.real ? INFO.real.map(r => r[1]) : [])];
   let ymax = Math.max(10, ...all) * 1.1; if (CID === 'paddy') ymax = Math.max(ymax, 50);
+  { const raw = ymax / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / mag, st = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find(x => x >= n - 1e-9) * mag; ymax = st * 4; }   // round numbers on the scale
   const X = i => L + pw * i / n, Y = v => T + ph * (1 - v / ymax), Yp = p => T + ph * (1 - p);
   ctx.font = `${11 * d}px -apple-system,Segoe UI,sans-serif`; ctx.lineWidth = 1 * d;
   for (let g = 0; g <= 4; g++) { const v = ymax * g / 4, y = Y(v); ctx.strokeStyle = grid; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(W - Rm, y); ctx.stroke(); ctx.fillStyle = ink; ctx.textAlign = 'right'; ctx.fillText(CID === 'paddy' ? Math.round(v) : fmt(v), L - 6 * d, y + 4 * d); ctx.fillStyle = 'rgba(79,195,174,.8)'; ctx.textAlign = 'left'; ctx.fillText(rightTick(g), W - Rm + 6 * d, Yp(g / 4) + 4 * d); }
@@ -465,9 +469,9 @@ function drawGraph(c, big, live, paper) {
   for (let i = 0; i <= n; i += stepL) ctx.fillText(C.unit === 'Month' ? (C.months ? C.months[i % 12] : 'M' + i) : (C.year0 + i), X(i), H - B + 16 * d);
   if (CID === 'paddy') { [4, 8].forEach(m => { ctx.strokeStyle = grid; ctx.setLineDash([3 * d, 4 * d]); ctx.beginPath(); ctx.moveTo(X(m), T); ctx.lineTo(X(m), H - B); ctx.stroke(); ctx.setLineDash([]); }); }
   const line = (arr, col, w, dash, glow, scaleP) => { if (!arr || arr.length < 1) return; ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w * d; ctx.lineJoin = 'round'; if (dash) ctx.setLineDash(dash.map(x => x * d)); if (glow && !paper) { ctx.shadowColor = col; ctx.shadowBlur = 12 * d; } ctx.beginPath(); arr.forEach((v, i) => { const y = scaleP ? Yp(Math.max(0, Math.min(1, v))) : Y(v); i ? ctx.lineTo(X(i), y) : ctx.moveTo(X(i), y); }); ctx.stroke(); ctx.restore(); };
-  if (hist && !big) line(hist.food, 'rgba(79,195,174,.25)', 1.5, [3, 4], false, true);
+  if (hist && !big && phase !== 'observe') line(hist.food, 'rgba(79,195,174,.25)', 1.5, [3, 4], false, true);
   if (series) line(series.food, '#4fc3ae', 2, [7, 5], false, true);
-  if (hist) { line(hist.main, paper ? '#8a8f8b' : '#c3cac4', 2.6, null); if (CID === 'herd') line(hist.other, 'rgba(240,123,94,.35)', 1.5, [2, 4]); }
+  if (hist && phase !== 'observe') { line(hist.main, paper ? '#8a8f8b' : '#c3cac4', 2.6, null); if (CID === 'herd') line(hist.other, 'rgba(240,123,94,.35)', 1.5, [2, 4]); }
   if (!big) attempts.forEach(a => line(a, 'rgba(242,181,68,.22)', 1.5));
   if (CID === 'herd' && series) line(series.other, '#f07b5e', 2);
   if (cur.length) { if (!paper) { const grad = ctx.createLinearGradient(0, T, 0, H - B); grad.addColorStop(0, 'rgba(242,181,68,.28)'); grad.addColorStop(1, 'rgba(242,181,68,0)'); ctx.beginPath(); cur.forEach((v, i) => i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v))); ctx.lineTo(X(cur.length - 1), Y(0)); ctx.lineTo(X(0), Y(0)); ctx.fillStyle = grad; ctx.fill(); } line(cur, paper ? '#b8860b' : '#f2b544', 3.2, null, true); const li = cur.length - 1; ctx.beginPath(); ctx.arc(X(li), Y(cur[li]), 5 * d, 0, 7); ctx.fillStyle = paper ? '#3a342a' : '#fff'; ctx.fill(); }
@@ -478,7 +482,7 @@ function drawGraph(c, big, live, paper) {
   { const G = GUIDE[CID] || {}, tags = []; ctx.font = `700 ${10.5 * d}px -apple-system,Segoe UI,sans-serif`;
     const at = (arr, scaleP) => { if (!arr || !arr.length) return null; const k = arr.length - 1, v = arr[k]; return [X(k), scaleP ? Yp(Math.max(0, Math.min(1, v))) : Y(v)]; };
     if (cur.length) tags.push([at(cur), paper ? '#8a6a1a' : '#f2b544', big ? 'Your plan' : phase === 'observe' ? 'What happened' : 'Your plan']);
-    if (hist && !big) tags.push([at(hist.main), paper ? '#6f746f' : '#c3cac4', 'No rangers']);
+    if (hist && !big && phase !== 'observe') tags.push([at(hist.main), paper ? '#6f746f' : '#c3cac4', histName()]);
     if (series && series.food.length) tags.push([at(series.food, true), '#4fc3ae', G.second || INFO.foodName]);
     if (CID === 'herd' && series && series.other.length) tags.push([at(series.other), '#f07b5e', 'East herd']);
     const placed = []; tags.filter(t => t[0]).forEach(([[x, y], col, txt]) => { let yy = Math.max(T + 8 * d, Math.min(H - B - 4 * d, y - 6 * d)); while (placed.some(p => Math.abs(p - yy) < 13 * d)) yy += 13 * d; placed.push(yy);

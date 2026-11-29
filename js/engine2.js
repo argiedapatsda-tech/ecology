@@ -88,7 +88,7 @@
       { id: 'fence', name: 'Fence river willows', kind: 'toggle', cost: 2, icon: 'fence', fmt: v => v ? 'on' : 'off', tip: 'Willows by the river can regrow inside fences.' },
       { id: 'feed', name: 'Winter hay for elk', kind: 'toggle', cost: 1, icon: 'leaf', fmt: v => v ? 'every winter' : 'off', tip: 'Feed the elk so fewer starve.' }
     ],
-    init(ctl) { return { t: 0, E: 19000, Wo: (ctl.packs || 0) * 7, V: 0.25, kill: 0, shot: false }; },
+    init(ctl) { return { t: 0, E: 14000, Wo: (ctl.packs || 0) * 7, V: 0.25, kill: 0, shot: false }; },
     step(s, ctl, R) {
       R = R || R0; const K = 9000 + 9000 * s.V; const E0 = s.E;
       const births = s.E * 0.22 * (1 - s.E / (K * 1.6));
@@ -119,6 +119,7 @@
   // ---------------------------------------------------------------- CASE 07: LYNX AND SNOWSHOE HARE (predator-prey cycle)
   E.CASES.lynx = {
     id: 'lynx', steps: 40, unit: 'Year', year0: 1900, budget: 6,
+    histCtl: { quota: 3 },   // the history replay = light trapping (the real fur-trade years), as the screen says
     controls: [
       { id: 'quota', name: 'Lynx trapping quota', kind: 'step', max: 3, cost: 0, icon: 'target', fmt: v => ['no limit', 'large', 'medium', 'small'][v], tip: 'Fur traders take lynx every winter. A quota limits them.' },
       { id: 'refuge', name: 'Protected forest refuges', kind: 'step', max: 2, cost: 2, icon: 'leaf', fmt: v => v ? v * 10 + '% of forest' : 'none', tip: 'Dense spruce where hares can hide and lynx are never trapped.' },
