@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ranger Files">
+<title>Ranger Files</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z' fill='%23f2b544'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="tb">
+  <button id="sndBtn" aria-label="Sound on or off" onclick="toggleSound()"><svg class="i"><use href="#i-sound"/></svg></button>
+  <button aria-label="Fullscreen" onclick="toggleFS()"><svg class="i"><use href="#i-full"/></svg></button>
+</div>
+<div id="net">No connection. Trying again…</div>
+<div id="flash"></div><div id="toast"></div><div id="stamp"></div>
+<div id="bigcd"><div class="t" id="bigcdT">MISSION STARTS IN</div><div class="n" id="bigcdN">5</div></div>
+
+<!-- 1 · JOIN -->
+<section id="join" class="screen on">
+  <div class="bgvid"><video src="media/ele_herd.mp4" autoplay muted loop playsinline></video></div>
+  <div class="wrap logo">
+    <div class="eyebrow">Population ecology · live team mission</div>
+    <h1>RANGER<br><em>FILES</em></h1>
+    <p style="max-width:620px;font-size:20px;line-height:1.5;color:#d6ddd7;margin:0 0 22px">Ten real population emergencies. Your team of three rangers takes one case file and has to save it.</p>
+    <div class="eyebrow" style="margin-bottom:8px">Type the class code on the board</div>
+    <input class="field codein" id="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">
+    <div><button class="btn" style="margin-top:16px" id="joinBtn" onclick="joinCode()">ENTER <svg class="i"><use href="#i-play"/></svg></button></div>
+    <div class="err" id="joinErr"></div>
+  </div>
+  <a href="teacher.html" style="position:fixed;left:16px;bottom:14px;z-index:5;color:var(--mut);font-size:14px;text-decoration:none;border:1px solid var(--line);padding:8px 14px;border-radius:10px;background:rgba(9,12,11,.6)"><svg class="i"><use href="#i-lock"/></svg> Teacher</a>
+</section>
+
+<!-- 2 · TEAM NAMES -->
+<section id="names" class="screen">
+  <div class="bgph" style="background-image:url(img/forestbg.jpg)"></div>
+  <div class="wrap">
+    <div class="eyebrow">Your ranger team · one iPad, three rangers</div>
+    <h2 style="font-size:44px;margin:6px 0 4px">Who is on this iPad?</h2>
+    <p style="color:var(--mut);margin:0;font-size:16px">Type all three names. Each ranger has a job.</p>
+    <div class="names">
+      <div class="namecard"><div class="r"><svg class="i"><use href="#i-crown"/></svg>Chief ranger</div><input class="field" id="n0" maxlength="18" placeholder="Name"><small>Taps the final choice, only after the team agrees.</small></div>
+      <div class="namecard"><div class="r"><svg class="i"><use href="#i-chart"/></svg>Data analyst</div><input class="field" id="n1" maxlength="18" placeholder="Name"><small>Reads the graph and leads the graph questions.</small></div>
+      <div class="namecard"><div class="r"><svg class="i"><use href="#i-clock"/></svg>Field scout</div><input class="field" id="n2" maxlength="18" placeholder="Name"><small>Reads case files and emergencies aloud and watches the timer.</small></div>
+    </div>
+    <div class="err" id="nameErr"></div>
+    <button class="btn" onclick="saveNames()">OPEN THE CASE BOARD <svg class="i"><use href="#i-play"/></svg></button>
+  </div>
+</section>
+
+<!-- 3 · BOARD -->
+<section id="board" class="screen">
+  <div class="bgph" style="background-image:url(img/khaoyai.jpg)"></div>
+  <div class="wrap" style="max-width:1400px">
+    <div class="eyebrow" id="boardTeam">Case board</div>
+    <h2 style="font-size:42px;margin:6px 0 2px">Choose your case file</h2>
+    <p style="color:var(--mut);margin:0;font-size:16px">One file per team. Tap a file, then press <b>This file is ours</b>. Taken files are locked.</p>
+    <div class="files" id="files"></div>
+  </div>
+</section>
+
+<!-- 4 · RESERVE + PHOTO -->
+<section id="reserve" class="screen">
+  <div class="bgph" id="resBg"></div>
+  <div class="wrap">
+    <div class="eyebrow" id="resCode"></div>
+    <h2 style="font-size:44px;margin:6px 0 4px" id="resTitle"></h2>
+    <p style="color:var(--mut);margin:0 0 6px;font-size:16px" id="resPlace"></p>
+    <div id="resStep1">
+      <p style="font-size:18px;max-width:640px">Is this your case? Once you reserve it, no other team can take it.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn ghost" onclick="go('board')"><svg class="i"><use href="#i-back"/></svg> Back</button><button class="btn" onclick="reserve()">THIS FILE IS OURS <svg class="i"><use href="#i-lock"/></svg></button></div>
+      <div class="err" id="resErr"></div>
+    </div>
+    <div id="resStep2" style="display:none">
+      <p style="font-size:18px;margin:6px 0 0">Ranger team photo! Squeeze all three faces into the frame.</p>
+      <div class="cam" id="camBox"><video id="camV" autoplay playsinline muted></video><canvas id="camC" style="display:none"></canvas><div class="frame"></div><div class="cnum" id="camN"></div><div class="flash" id="camF"></div></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap" id="camBtns"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · WAITING ROOM -->
+<section id="wait" class="screen">
+  <div class="bgph" id="waitBg"></div>
+  <div class="wrap">
+    <div class="eyebrow">File reserved</div>
+    <h2 style="font-size:44px;margin:6px 0 0">Stand by, rangers</h2>
+    <div class="wait">
+      <div class="idcard" id="idcard"></div>
+      <div>
+        <div style="display:flex;align-items:center;gap:18px"><div class="radar"></div><div style="font-size:20px;line-height:1.45">Waiting for your teacher to press <b style="color:var(--amb)">START</b>.<br><span style="color:var(--mut);font-size:16px">Every team's mission begins at the same moment.</span></div></div>
+        <div class="box" style="margin-top:18px;max-width:560px"><div class="eyebrow" style="font-size:12px">While you wait</div><ol><li>Check your three jobs: chief ranger, data analyst, field scout.</li><li>Sound on? Emergencies come with alarms.</li><li>Stay on this page. Your teacher can see if you leave.</li></ol></div>
+        <button class="btn ghost" style="margin-top:14px" onclick="releaseFile()"><svg class="i"><use href="#i-back"/></svg> Choose a different file</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · CASE -->
+<section id="case" class="screen">
+  <div class="top">
+    <span class="code" id="cCode"></span><span class="ttl" id="cTitle"></span>
+    <span class="pill phase" id="cPhase"></span>
+    <span class="pill" id="cTries" style="display:none"></span>
+    <span class="teamchip" id="cTeam"></span>
+  </div>
+  <div class="mid">
+    <div class="panel" id="view">
+      <div id="viewBg"></div>
+      <canvas id="dots"></canvas>
+      <div class="hud">
+        <div class="count"><span class="yr" id="vYear"></span><span id="vN">0</span><small id="vUnit"></small><div class="roster" id="roster"></div></div>
+        <div class="gauges" id="gauges"></div>
+      </div>
+      <div class="vlegend" id="vLegend"></div>
+    </div>
+    <div class="panel" id="graphP">
+      <div class="gh"><h3>Population over time</h3><span class="eyebrow" style="font-size:11px" id="gNote"></span><button class="btn ghost sm" style="margin-left:auto;padding:4px 10px;font-size:12px" onclick="graphGuide()">How to read this graph</button></div>
+      <canvas id="graph"></canvas>
+      <div class="glegend" id="gLegend"></div>
+    </div>
+  </div>
+  <div id="dock"></div>
+</section>
+
+<div class="modal" id="modal"><div class="card" id="mCard"><div class="ph" id="mPh"><span class="tag" id="mTag"></span></div><div class="bd" id="mBd"></div></div></div>
+
+<!-- 7 · CASE CLOSED (newspaper) -->
+<section id="file" class="screen">
+  <div class="bgph" id="fileBg"></div>
+  <div class="wrap" style="max-width:1060px">
+    <div class="paper" id="paper"></div>
+    <div class="box" style="margin-top:18px"><div class="eyebrow"><svg class="i"><use href="#i-mic"/></svg> Report to the class (30 seconds)</div><ol id="fileRep" style="font-size:17px"></ol></div>
+    <details class="credits"><summary>Photo and video credits</summary><div id="credits"></div></details>
+  </div>
+</section>
+
+<!-- 8 · ENDED -->
+<section id="ended" class="screen">
+  <div class="bgph" style="background-image:url(img/khaoyai.jpg)"></div>
+  <div class="wrap"><div class="eyebrow">Mission over</div><h2 style="font-size:52px;margin:8px 0">Thank you, rangers.</h2><p style="font-size:19px;color:#d6ddd7">Your teacher has closed this class. You can close this page.</p></div>
+</section>
+
+<script src="js/common.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="js/config.js"></script>
+<script src="js/db.js"></script>
+<script src="js/files.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/cases.js"></script>
+<script src="js/engine2.js"></script>
+<script src="js/cases2.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/choices.js"></script>
+<script src="js/feeds.js"></script>
+<script src="js/team.js"></script>
+<script type="importmap">{"imports":{"three":"./vendor/three/build/three.module.js","three/addons/":"./vendor/three/jsm/"}}</script>
+<script type="module" src="js/world-herd.js"></script>
+<script type="module" src="js/world-paddy.js"></script>
+<script type="module" src="js/world-island.js"></script>
+<script type="module" src="js/world-dugong.js"></script>
+<script type="module" src="js/world-dengue.js"></script>
+<script type="module" src="js/world-wolves.js"></script>
+<script type="module" src="js/world-lynx.js"></script>
+<script type="module" src="js/world-toads.js"></script>
+<script type="module" src="js/world-locust.js"></script>
+<script type="module" src="js/world-reef.js"></script>
+</body>
+</html>

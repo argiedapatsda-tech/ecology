@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ranger Files · Mission Control</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z' fill='%23f2b544'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/app.css">
+<style>
+body{overflow:auto}
+.mc{min-height:100%;display:grid;grid-template-rows:auto auto 1fr;grid-template-columns:minmax(0,1fr);gap:12px;padding:14px 18px 18px;position:relative}
+.mcbg{position:fixed;inset:0;z-index:-1}.mcbg video{width:100%;height:100%;object-fit:cover;filter:saturate(.6) brightness(.35)}
+.mcbg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0,rgba(9,12,11,.4),rgba(9,12,11,.95) 70%)}
+.hdr{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding-right:116px}
+.hdr h1{font-size:34px;letter-spacing:.04em}.hdr h1 em{font-style:normal;color:var(--amb)}
+.hdr .sub{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--mut)}
+.joinbox{margin-left:auto;display:flex;align-items:center;gap:16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px 16px}
+.joinbox .u{font-family:var(--mono);font-size:20px;color:#fff}
+.joinbox .c{font-family:var(--mono);font-size:46px;letter-spacing:.18em;color:var(--amb);line-height:1}
+.joinbox small{display:block;font-size:11px;letter-spacing:.2em;color:var(--mut);text-transform:uppercase}
+.bar2{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tab{padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-weight:600;font-size:15px}
+.tab.on{background:rgba(242,181,68,.14);border-color:rgba(242,181,68,.5);color:var(--amb)}
+.stat2{font-size:14px;color:var(--mut);margin-left:6px}.stat2 b{color:var(--txt);font-size:18px}
+.right{margin-left:auto;display:flex;gap:10px}
+.btn.sm{padding:10px 16px;font-size:15px;border-radius:12px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.tile{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;min-height:250px;display:flex;flex-direction:column;text-align:left;transition:border-color .3s}
+.tile .ph{height:96px;background-size:cover;background-position:center;position:relative}
+.tile .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(15,21,18,.95))}
+.tile .code{position:absolute;left:10px;top:8px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--amb);z-index:2;background:rgba(9,12,11,.75);padding:3px 7px;border-radius:6px}
+.tile h3{font-size:19px;padding:0 12px;margin-top:-22px;position:relative;z-index:2;line-height:1.1}
+.tile .who{display:flex;gap:10px;align-items:center;padding:8px 12px 0}
+.tile .who img,.tile .who .badge{width:64px;height:48px;border-radius:8px;object-fit:cover;flex:none;font-size:20px}
+.tile .who .nm{font-size:13px;line-height:1.3;color:#d6ddd7}
+.tile .open{padding:12px;color:var(--mut);font-size:13.5px}
+.tile .live{margin-top:auto;padding:8px 12px 10px}
+.tile .ln{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--mut);gap:6px}
+.tile .ln b{color:var(--txt)}
+.tile canvas{width:100%;height:46px;display:block;margin-top:4px}
+.tile .chip{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.07);color:var(--mut)}
+.tile .chip.run{color:var(--red);background:rgba(255,75,62,.12)}
+.tile .chip.ok{color:var(--teal);background:rgba(79,195,174,.14)}
+.tile.alarm{border-color:var(--red);animation:alarmb 1s infinite}
+.tile.away{border-color:var(--coral)}
+.tile .awayb{position:absolute;right:8px;top:8px;z-index:3;background:var(--coral);color:#2a0d07;font-weight:800;font-size:11px;letter-spacing:.1em;padding:4px 8px;border-radius:6px}
+.tile .solved{position:absolute;right:10px;top:40px;z-index:3;transform:rotate(10deg);border:3px solid var(--teal);color:var(--teal);font-family:var(--mono);font-weight:800;letter-spacing:.1em;padding:2px 8px;border-radius:6px;background:rgba(9,12,11,.7)}
+.tile.locked{opacity:.45}
+.tile.locked .soon{position:absolute;right:8px;top:8px;z-index:3;font-size:10px;letter-spacing:.12em;background:rgba(9,12,11,.8);padding:3px 7px;border-radius:5px;color:var(--mut)}
+.free{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mut)}
+.free span{background:var(--panel);border:1px solid var(--line);padding:6px 12px;border-radius:99px;color:var(--txt)}
+/* hall */
+.hall{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:26px;padding:10px}
+.hpol{background:#f4f1ea;color:#1d1a15;padding:10px 10px 14px;box-shadow:0 14px 30px rgba(0,0,0,.5);transform:rotate(var(--r));position:relative}
+.hpol img,.hpol .badge{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#2b3a32}
+.hpol b{display:block;font-family:var(--serif);font-size:19px;margin-top:8px}
+.hpol span{font-size:13px;color:#555}
+.hpol .st{position:absolute;right:-6px;top:-10px;background:var(--amb);color:#14110a;font-weight:800;padding:4px 9px;border-radius:99px;font-size:14px}
+.empty{color:var(--mut);font-size:18px;padding:30px}
+/* celebration */
+#cele{position:fixed;inset:0;z-index:90;background:rgba(4,6,5,.88);display:none;align-items:center;justify-content:center;flex-direction:column;gap:16px}
+#cele.on{display:flex;animation:fade .4s}
+#cele .pol{background:#f4f1ea;padding:14px 14px 20px;width:min(560px,70vw);transform:rotate(-3deg);box-shadow:0 30px 80px rgba(0,0,0,.6);animation:paperin .9s cubic-bezier(.16,1,.3,1);position:relative}
+#cele .pol img,#cele .pol .badge{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#2b3a32;font-size:90px}
+#cele .pol .s{position:absolute;right:-20px;top:30px;transform:rotate(14deg);border:6px solid;font-family:var(--serif);font-weight:700;font-size:54px;padding:2px 18px;border-radius:10px;background:rgba(244,241,234,.8)}
+#cele h2{font-size:clamp(34px,4.6vw,60px);text-align:center;max-width:90vw}
+#cele p{font-size:22px;color:#d6ddd7;margin:0}
+/* worksheet */
+.ws{background:#fff;color:#111;border-radius:14px;padding:18px 22px;margin-bottom:16px;font-family:var(--serif)}
+.ws h3{font-size:24px;display:flex;gap:14px;align-items:center}
+.ws h3 img,.ws h3 .badge{width:70px;height:52px;object-fit:cover;border-radius:6px;font-size:22px}
+.ws .meta{font-family:var(--sans);font-size:13px;color:#555;margin:4px 0 10px}
+.ws table{width:100%;table-layout:fixed;word-wrap:break-word;border-collapse:collapse;font-family:var(--sans);font-size:13.5px}
+.ws th,.ws td{border:1px solid #ccc;padding:6px 8px;text-align:left;vertical-align:top}
+.ws th{background:#f1efe8;font-weight:700}
+.ws td.ok{color:#1f7a5c;font-weight:700}.ws td.no{color:#b3261e;font-weight:700}
+.gate{max-width:520px;margin:12vh auto;text-align:left}
+#log{font-family:var(--mono);font-size:13px;line-height:1.7;color:#cfd7d0}
+.panel2{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.view{display:none}.view.on{display:block}
+@media print{body{background:#fff;overflow:visible}.mcbg,.hdr,.bar2,#tb,#toast,#stamp,#flash,.noprint{display:none!important}.mc{display:block;padding:0}.view{display:none!important}#vWs{display:block!important}.ws{break-inside:avoid;page-break-after:always;border:none;padding:0}}
+@media (max-width:1200px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pdft td{padding:7px 6px;border-bottom:1px solid rgba(255,255,255,.08)}.pdft a{text-decoration:none}
+</style>
+</head>
+<body>
+<div id="tb" class="noprint">
+  <button id="sndBtn" aria-label="Sound on or off" onclick="toggleSound()"><svg class="i"><use href="#i-sound"/></svg></button>
+  <button aria-label="Fullscreen" onclick="toggleFS()"><svg class="i"><use href="#i-full"/></svg></button>
+</div>
+<div id="net">No connection. Trying again…</div>
+<div id="flash"></div><div id="toast"></div><div id="stamp"></div>
+<div id="bigcd"><div class="t">ALL TEAMS START IN</div><div class="n" id="bigcdN">5</div></div>
+<div id="cele" onclick="this.classList.remove('on')"></div>
+
+<!-- gate -->
+<section id="gate" class="screen on">
+  <div class="mcbg"><video src="media/ele_herd.mp4" autoplay muted loop playsinline></video></div>
+  <div class="gate wrap">
+    <div class="eyebrow">Teacher only</div>
+    <h1 style="font-size:64px;line-height:.95;margin:10px 0 14px">RANGER <span style="color:var(--amb)">FILES</span><br><span style="font-size:34px;color:var(--mut)">Mission Control</span></h1>
+    <input class="field" id="pin" type="password" placeholder="Teacher password" autocomplete="current-password">
+    <div class="err" id="pinErr"></div>
+    <div id="gateBtns" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px"></div>
+  </div>
+</section>
+
+<!-- mission control -->
+<section id="mc" class="screen">
+  <div class="mcbg"><video src="media/ele_herd.mp4" autoplay muted loop playsinline></video></div>
+  <div class="mc">
+    <div class="hdr">
+      <div><div class="sub">MISSION CONTROL · POPULATION ECOLOGY</div><h1>RANGER <em>FILES</em></h1></div>
+      <div class="joinbox"><div><small>1 · Open in Safari or Chrome</small><span class="u" id="joinUrl"></span></div><div><small>2 · Class code</small><span class="c" id="joinCode"></span></div></div>
+    </div>
+    <div class="bar2 noprint">
+      <button class="tab on" data-v="vMc" onclick="tab(this)">Mission control</button>
+      <button class="tab" data-v="vHall" onclick="tab(this)">Hall of Rangers</button>
+      <button class="tab" data-v="vWs" onclick="tab(this)">Worksheet answers</button>
+      <button class="tab" data-v="vLog" onclick="tab(this)">Log</button>
+      <button class="tab" data-v="vPdf" onclick="tab(this)">Worksheets &amp; keys</button>
+      <span class="stat2">Teams <b id="sTeams">0</b></span><span class="stat2">Files taken <b id="sFiles">0</b></span><span class="stat2">Solved <b id="sSolved">0</b></span>
+      <div class="right"><button class="btn red sm" id="startBtn" onclick="startAll()">START MISSION <svg class="i"><use href="#i-play"/></svg></button><button class="btn ghost sm" id="endBtn" onclick="endClass()">End class</button><button class="btn sm" id="newBtn" style="display:none" onclick="newClassFromMc()">New class <svg class="i"><use href="#i-play"/></svg></button></div>
+    </div>
+    <div class="panel2 noprint" id="endedBar" style="display:none;border-color:rgba(79,195,174,.5)"><b style="color:var(--teal)">Class ended.</b> The teams' iPads show "Thank you, rangers". Check the Hall of Rangers and the worksheet answers, print them, then press <b>New class</b> when you are ready.</div>
+    <div>
+      <div class="view on" id="vMc"><div class="grid" id="grid"></div><div class="free" id="free"></div></div>
+      <div class="view" id="vHall"><div class="hall" id="hall"></div></div>
+      <div class="view" id="vWs"><div class="noprint" style="display:flex;gap:10px;margin-bottom:12px;align-items:center"><button class="btn sm" onclick="window.print()"><svg class="i"><use href="#i-print"/></svg> Print / Save as PDF</button><span style="color:var(--mut);font-size:14px">One page per team. In the print window choose “Save as PDF”.</span></div><div id="ws"></div></div>
+      <div class="view" id="vLog"><div class="panel2"><div id="log"></div></div></div>
+      <div class="view" id="vPdf"><div class="panel2"><p style="margin:0 0 10px"><b>Printable worksheets</b> (student backup, one per case) and <b>teacher answer keys</b>: the correct plan, other plans that also pass, the graph to predict, the best emergency choices, and every question with why each wrong answer is wrong. <b>Answer keys are for the teacher only.</b></p>
+        <p style="margin:0 0 12px"><a class="btn sm ghost" target="_blank" href="worksheets/Ranger-Files-Worksheets-ALL.pdf">All 10 worksheets</a> <a class="btn sm" target="_blank" href="worksheets/Ranger-Files-ANSWER-KEY-ALL.pdf">All 10 answer keys</a></p>
+        <p id="keyNote" style="display:none;color:var(--amb);margin:0 0 10px">Answer keys are kept off the internet so students cannot open them. They are on your laptop in <b>D:\HTML\Biology\ecology\worksheets</b>.</p><table style="width:100%;border-collapse:collapse" class="pdft"><tr><td><b>CASE 01</b> · Island of No Return</td><td><a class="btn sm ghost" target="_blank" href="worksheets/Ranger-Files-Worksheet-CASE-01.pdf">Worksheet PDF</a></td><td><a class="btn sm" target="_blank" href="worksheets/Answer-Key-CASE-01.pdf">Answer key PDF</a></td></tr><tr><td><b>CASE 02</b> · The Pink Egg Invasion</td><td><a class="btn sm ghost" target="_blank" href="worksheets/Ranger-Files-Worksheet-CASE-02.pdf">Worksheet PDF</a></td><td><a class="btn sm" target="_blank" href="worksheets/Answer-Key-CASE-02.pdf">Answer key PDF</a></td></tr><tr><td><b>CASE 03</b> · The Divided Herd</td><td><a class="btn sm ghost" target="_blank" href="worksheets/Ranger-Files-Worksheet-CASE-03.pdf">Worksheet PDF</a></td><td><a class="btn sm" target="_blank" href="worksheets/Answer-Key-CASE-03.pdf">Answer key PDF</a></td></tr><tr><td><b>CASE 04</b> · Last Grazers of Trang</td><td><a class="btn sm ghost" target="_blank" href="worksheets/Ranger-Files-Worksheet-CASE-04.pdf">Worksheet PDF</a></td><td><a class="btn sm" target="_blank" href="worksheets/Answer-Key-CASE-04.pdf">Answer key PDF</a></td></tr><tr><td><b>CASE 05</b> · Rainy Season Outbreak</td><td><a class="btn sm ghost" target="_blank" href="worksheets/Ranger-Files-Worksheet-CASE-05.pdf">Worksheet PDF</a></td><td><a class="btn sm" target="_blank" href="worksheets/Answer-Key-CASE-05.pdf">Answer key PDF</a></td></tr><tr><td><b>CASE 06</b> · Return of the Wolves</td><td><a class="btn sm ghost" target="_blank" href="worksheets/Ranger-Files-Worksheet-CASE-06.pdf">Worksheet PDF</a></td><td><a class="btn sm" target="_blank" href="worksheets/Answer-Key-CASE-06.pdf">Answer key PDF</a></td></tr><tr><td><b>CASE 07</b> · The Hunter and the Hare</td><td><a class="btn sm ghost" target="_blank" href="worksheets/Ranger-Files-Worksheet-CASE-07.pdf">Worksheet PDF</a></td><td><a class="btn sm" target="_blank" href="worksheets/Answer-Key-CASE-07.pdf">Answer key PDF</a></td></tr><tr><td><b>CASE 08</b> · The Toad Army</td><td><a class="btn sm ghost" target="_blank" href="worksheets/Ranger-Files-Worksheet-CASE-08.pdf">Worksheet PDF</a></td><td><a class="btn sm" target="_blank" href="worksheets/Answer-Key-CASE-08.pdf">Answer key PDF</a></td></tr><tr><td><b>CASE 09</b> · The Swarm</td><td><a class="btn sm ghost" target="_blank" href="worksheets/Ranger-Files-Worksheet-CASE-09.pdf">Worksheet PDF</a></td><td><a class="btn sm" target="_blank" href="worksheets/Answer-Key-CASE-09.pdf">Answer key PDF</a></td></tr><tr><td><b>CASE 10</b> · Crown of Thorns</td><td><a class="btn sm ghost" target="_blank" href="worksheets/Ranger-Files-Worksheet-CASE-10.pdf">Worksheet PDF</a></td><td><a class="btn sm" target="_blank" href="worksheets/Answer-Key-CASE-10.pdf">Answer key PDF</a></td></tr></table></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- team panel -->
+<div class="modal" id="tmodal"><div class="card nophoto" style="width:min(560px,100%)"><div class="bd" id="tmBd"></div></div></div>
+
+<script src="js/common.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="js/config.js"></script>
+<script src="js/db.js"></script>
+<script src="js/files.js"></script>
+<script src="js/cases.js"></script>
+<script src="js/cases2.js"></script>
+<script src="js/teacher.js"></script>
+</body>
+</html>
