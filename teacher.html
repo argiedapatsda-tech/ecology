@@ -82,7 +82,7 @@ body{overflow:auto}
 @media (max-width:1200px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pdft td{padding:7px 6px;border-bottom:1px solid rgba(255,255,255,.08)}.pdft a{text-decoration:none}
-.cpy{font:700 10px var(--mono,monospace);letter-spacing:.08em;text-transform:uppercase;color:var(--amb);background:transparent;border:1px solid rgba(242,181,68,.45);border-radius:6px;padding:2px 7px;margin-left:6px;cursor:pointer;vertical-align:middle}.cpy:hover{background:rgba(242,181,68,.12)}.cpy.done{color:var(--teal);border-color:var(--teal)}.cpyall{display:flex;align-items:center}.cpy.big{font-size:11px;padding:8px 10px;margin:0;white-space:nowrap}
+.cpy{font:800 12px var(--mono,monospace);letter-spacing:.06em;text-transform:uppercase;color:var(--amb);background:rgba(242,181,68,.10);border:1.5px solid var(--amb);border-radius:8px;padding:4px 10px;margin-left:8px;cursor:pointer;vertical-align:middle}.cpy:hover{background:rgba(242,181,68,.25)}.cpy.done{color:#0d1311;background:var(--teal);border-color:var(--teal)}.cpyall{display:flex;align-items:center}.cpy.big{font-size:14px;padding:12px 16px;margin:0 0 0 6px;white-space:nowrap;background:var(--amb);color:#14110a;box-shadow:0 0 18px rgba(242,181,68,.35)}.cpy.big:hover{filter:brightness(1.1)}
 </style>
 </head>
 <body>
@@ -113,7 +113,7 @@ body{overflow:auto}
   <div class="mc">
     <div class="hdr">
       <div><div class="sub">MISSION CONTROL · POPULATION ECOLOGY</div><h1>RANGER <em>FILES</em></h1></div>
-      <div class="joinbox"><div><small>1 · Open in Safari or Chrome <button class="cpy" onclick="copyJoin('url',this)">Copy</button></small><span class="u" id="joinUrl"></span></div><div><small>2 · Class code <button class="cpy" onclick="copyJoin('code',this)">Copy</button></small><span class="c" id="joinCode"></span></div><div class="cpyall"><button class="cpy big" onclick="copyJoin('both',this)">Copy link + code</button></div></div>
+      <div class="joinbox"><div><small>1 · Open in Safari or Chrome <button class="cpy" onclick="copyJoin('url',this)">📋 Copy</button></small><span class="u" id="joinUrl"></span></div><div><small>2 · Class code <button class="cpy" onclick="copyJoin('code',this)">📋 Copy</button></small><span class="c" id="joinCode"></span></div><div class="cpyall"><button class="cpy big" onclick="copyJoin('both',this)">📋 Copy link + code</button></div></div>
     </div>
     <div class="bar2 noprint">
       <button class="tab on" data-v="vMc" onclick="tab(this)">Mission control</button>
