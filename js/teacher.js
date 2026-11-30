@@ -93,7 +93,7 @@ function onLog() {
 const HEAD = { herd: 'Rangers save the divided herd', island: 'Island herd saved from starvation', paddy: 'Rice saved from the pink egg invasion', dugong: 'Trang dugongs saved', dengue: 'Bangkok beats the dengue season', wolves: 'Wolves bring Yellowstone back', lynx: 'Lynx survive the fur trade', toads: 'Quolls survive the toad army', locust: 'Harvest saved from the swarm', starfish: 'Reef saved from the starfish' };
 function celebrate(tid) {
   const t = TEAMS[tid] || {}, f = FILE(t.file) || {};
-  $('cele').innerHTML = `<div class="pol">${photoOf(tid)}<span class="s" style="color:#1f7a5c;border-color:#1f7a5c">SOLVED</span></div><h2>${HEAD[t.file] || 'Case solved'}!</h2><p>${esc(nameOf(tid))} · ${esc(f.code || '')} ${esc(f.title || '')}</p>`;
+  $('cele').innerHTML = `<div class="pol">${photoOf(tid)}<div class="under"><span class="s" style="color:#1f7a5c;border-color:#1f7a5c">SOLVED</span><span class="nmz">${esc(nameOf(tid))}</span></div></div><h2>${HEAD[t.file] || 'Case solved'}!</h2><p>${esc(f.code || '')} · ${esc(f.title || '')}</p>`;
   $('cele').classList.add('on'); sfx('win'); clearTimeout(celebrate.t); celebrate.t = setTimeout(() => $('cele').classList.remove('on'), 7000);
 }
 

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ranger Files · Mission Control</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z' fill='%23f2b544'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/app.css?v=20261130a">
+<link rel="stylesheet" href="css/app.css?v=20261130b">
 <style>
 body{overflow:auto}
 .mc{min-height:100%;display:grid;grid-template-rows:auto auto 1fr;grid-template-columns:minmax(0,1fr);gap:12px;padding:14px 18px 18px;position:relative}
@@ -63,7 +63,7 @@ body{overflow:auto}
 #cele.on{display:flex;animation:fade .4s}
 #cele .pol{background:#f4f1ea;padding:14px 14px 20px;width:min(560px,70vw);transform:rotate(-3deg);box-shadow:0 30px 80px rgba(0,0,0,.6);animation:paperin .9s cubic-bezier(.16,1,.3,1);position:relative}
 #cele .pol img,#cele .pol .badge{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#2b3a32;font-size:90px}
-#cele .pol .s{position:absolute;right:-20px;top:30px;transform:rotate(14deg);border:6px solid;font-family:var(--serif);font-weight:700;font-size:54px;padding:2px 18px;border-radius:10px;background:rgba(244,241,234,.8)}
+#cele .pol .under{display:flex;align-items:center;justify-content:center;gap:16px;padding-top:12px;flex-wrap:wrap}#cele .pol .s{transform:rotate(-3deg);border:5px solid;font-family:var(--serif);font-weight:700;font-size:36px;padding:0 14px;border-radius:10px}#cele .pol .nmz{color:#1d1a15;font-size:24px;font-family:var(--serif)}
 #cele h2{font-size:clamp(34px,4.6vw,60px);text-align:center;max-width:90vw}
 #cele p{font-size:22px;color:#d6ddd7;margin:0}
 /* worksheet */
@@ -141,15 +141,15 @@ body{overflow:auto}
 <!-- team panel -->
 <div class="modal" id="tmodal"><div class="card nophoto" style="width:min(560px,100%)"><div class="bd" id="tmBd"></div></div></div>
 
-<script src="js/common.js?v=20261130a"></script>
+<script src="js/common.js?v=20261130b"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="js/config.js?v=20261130a"></script>
-<script src="js/db.js?v=20261130a"></script>
-<script src="js/files.js?v=20261130a"></script>
-<script src="js/cases.js?v=20261130a"></script>
-<script src="js/cases2.js?v=20261130a"></script>
-<script src="js/teacher.js?v=20261130a"></script>
+<script src="js/config.js?v=20261130b"></script>
+<script src="js/db.js?v=20261130b"></script>
+<script src="js/files.js?v=20261130b"></script>
+<script src="js/cases.js?v=20261130b"></script>
+<script src="js/cases2.js?v=20261130b"></script>
+<script src="js/teacher.js?v=20261130b"></script>
 </body>
 </html>

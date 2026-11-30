@@ -356,7 +356,7 @@ async function result() {
     won = false; lastPred = predOk; fails++; $('rWord').textContent = 'MISSION FAILED'; $('rWord').style.color = 'var(--coral)';
     const bad = goals.findIndex(g => !g.ok);
     closeModal(); if (SC) await moment(SC.lose, { dur: 4600 });
-    modal({ tag: 'Results', photo: null, body: `<div style="display:flex;gap:16px;align-items:center"><div class="failsnap">${teamPhoto(TID)}<span style="position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-14deg);border:3px solid #c0392b;color:#c0392b;font-weight:800;font-family:var(--mono);padding:2px 6px;background:rgba(244,241,234,.7)">FAILED</span></div><div><div class="bigword" style="color:var(--coral)">MISSION FAILED</div><p>This was your one chance. The case is closed, but you can still learn from it: look at what went wrong below.</p></div></div><div class="goalchk">${goals.map(g => `<div class="${g.ok ? 'ok' : 'no'}"><b>${g.ok ? '✓' : '✗'}</b><span>${g.txt}${g.val !== undefined ? ` <em>(you got ${g.val})</em>` : ''}${!g.ok && g.why ? `<br><strong>${g.why}</strong>` : ''}</span></div>`).join('')}</div><p><b style="color:var(--amb)">Field tip:</b> ${INFO.hints[bad]}</p><div class="foot"><button class="btn" id="rGo">DEBRIEF ${ic('play')}</button></div>` });
+    modal({ tag: 'Results', photo: null, body: `<div style="display:flex;gap:16px;align-items:center"><div class="failsnap">${teamPhoto(TID)}<div class="under"><b>FAILED</b><span>${esc(NAMES.join(', '))}</span></div></div><div><div class="bigword" style="color:var(--coral)">MISSION FAILED</div><p>This was your one chance. The case is closed, but you can still learn from it: look at what went wrong below.</p></div></div><div class="goalchk">${goals.map(g => `<div class="${g.ok ? 'ok' : 'no'}"><b>${g.ok ? '✓' : '✗'}</b><span>${g.txt}${g.val !== undefined ? ` <em>(you got ${g.val})</em>` : ''}${!g.ok && g.why ? `<br><strong>${g.why}</strong>` : ''}</span></div>`).join('')}</div><p><b style="color:var(--amb)">Field tip:</b> ${INFO.hints[bad]}</p><div class="foot"><button class="btn" id="rGo">DEBRIEF ${ic('play')}</button></div>` });
     stamp('FAILED', '#f07b5e'); sfx('lose'); $('rGo').onclick = () => { closeModal(); debrief(); };
   }
 }
@@ -382,7 +382,7 @@ function caseFile() {
   const d = new Date();
   $('paper').innerHTML = `<div class="mast"><span>${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</span><b>THE RANGER TIMES</b><span>${f.code} · special edition</span></div>
     <div class="head">${won ? head + '!' : lostHead}</div>
-    <div class="cols"><div class="pimg">${teamPhoto(TID)}<span class="pstamp" style="color:${won ? '#1f7a5c' : '#b03a2e'};border-color:${won ? '#1f7a5c' : '#b03a2e'}">${won ? 'SOLVED' : 'FAILED'}</span><div class="cap">Rangers ${esc(NAMES.join(', '))} after closing ${f.code}, “${INFO.title}”.</div></div>
+    <div class="cols"><div class="pimg">${teamPhoto(TID)}<div class="cap"><span class="pstamp" style="color:${won ? '#1f7a5c' : '#b03a2e'};border-color:${won ? '#1f7a5c' : '#b03a2e'}">${won ? 'SOLVED' : 'FAILED'}</span>Rangers ${esc(NAMES.join(', '))} after closing ${f.code}, “${INFO.title}”.</div></div>
     <div><p><b>${esc(f.place)}.</b> ${won ? `A team of three rangers solved the case of ${esc(INFO.title.toLowerCase())}. Their winning plan: ${esc(planText().toLowerCase())}.` : `A team of three rangers tried to solve the case of ${esc(INFO.title.toLowerCase())}, but their plan did not reach every goal. Their plan: ${esc(planText().toLowerCase())}. They learned what went wrong for next time.`}</p>
     <p>Before they ran it, the team predicted the graph would show “${CURVES[predPick] ? CURVES[predPick][0].replace(/\s*\(.*\)/, '').toLowerCase() : '?'}”. ${lastPred ? 'They were right.' : 'The real curve surprised them.'} They answered ${qR} of ${qN} investigation questions correctly.</p>
     <canvas id="fileGraph"></canvas></div></div>
@@ -460,7 +460,7 @@ function drawGraph(c, big, live, paper) {
   const G = GUIDE[CID] || {}, ink = paper ? '#3a342a' : '#9aa59d', grid = paper ? 'rgba(0,0,0,.1)' : 'rgba(255,255,255,.07)';
   const GOLD = paper ? '#b8860b' : '#f2b544', TEAL = paper ? '#1f8a78' : '#4fc3ae', GREY = paper ? '#9a9f9b' : 'rgba(195,202,196,.55)';
   const showHist = hist && (big || phase === 'result' || phase === 'debrief');
-  const L = 46 * d, Rm = 92 * d, T = 16 * d, B = 26 * d, pw = W - L - Rm, ph = H - T - B, n = C.steps;
+  ctx.font = `700 ${12.5 * d}px -apple-system,Segoe UI,sans-serif`; const L = 46 * d, Rm = Math.max(70 * d, ...[G.mainS || INFO.mainName, G.secondS || INFO.foodName, 'No rangers', '000 thousand'].map(t => ctx.measureText(t).width + 22 * d)), T = 16 * d, B = 26 * d, pw = W - L - Rm, ph = H - T - B, n = C.steps;
   const cur = series ? series.main.slice() : []; if (live && cur.length) cur[cur.length - 1] = shownN;
   const all = [...cur, ...(showHist ? hist.main : [])];
   let ymax = Math.max(10, ...all) * 1.1; if (CID === 'paddy') ymax = Math.max(ymax, 50);
