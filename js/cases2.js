@@ -2,7 +2,7 @@
 Object.assign(window.CI, {
   dugong: {
     code: 'CASE 04', title: 'Last Grazers of Trang', place: 'Trang sea, Thailand · 2019', level: 2,
-    img: 'turtles', hero: 'turtles', mainName: 'dugongs', mainUnit: 'dugongs', dot: 1, dotLabel: '', foodName: 'Seagrass cover',
+    img: 'dugong', hero: 'dugong', mainName: 'dugongs', mainUnit: 'dugongs', dot: 1, dotLabel: '', foodName: 'Seagrass cover',
     brief: ['MARINE RANGER ALERT', 'The seagrass meadows of Trang feed the largest dugong herd in Thailand: about 180 animals.', 'A dugong has one calf every 3 to 7 years. If adults die faster than that, the herd cannot recover.', 'Fishing nets drown them. Fast boats hit them. Mud from the land kills their seagrass.', 'First, see what happens in 20 years if nobody acts.'],
     observeNote: 'Simulation · no rangers', mission: 'Save the herd until 2039. You have 7 ranger points.',
     afterHistory: 'The herd crashed to fewer than 20 dugongs. Thailand really did lose dozens of dugongs in a few years after 2019, many tangled in nets or starving when the seagrass died.',
@@ -38,7 +38,7 @@ Object.assign(window.CI, {
   },
   wolves: {
     code: 'CASE 06', title: 'Return of the Wolves', place: 'Yellowstone National Park, USA · 1995', level: 3,
-    img: 'sambar', hero: 'sambar', mainName: 'elk', mainUnit: 'elk', dot: 100, dotLabel: '', foodName: 'River willows', predName: 'wolves',
+    img: 'elk', hero: 'elk', mainName: 'elk', mainUnit: 'elk', dot: 100, dotLabel: '', foodName: 'River willows', predName: 'wolves',
     brief: ['PARK RANGER REPORT', 'All the wolves in Yellowstone were killed by 1926. Without a predator, the elk multiplied.', 'Today 19,000 elk eat the young willow and aspen trees along the rivers. Beavers and songbirds are disappearing.', 'In 1995 scientists want to bring wolves back from Canada.', 'First, watch 30 more years with no wolves.'],
     observeNote: 'Simulation · no wolves', mission: 'Bring back balance by 2025. You have 7 points.',
     afterHistory: 'Without wolves the elk stayed at about 13,000 and kept eating the river willows. The willows never recovered.',
@@ -56,7 +56,7 @@ Object.assign(window.CI, {
   },
   lynx: {
     code: 'CASE 07', title: 'The Hunter and the Hare', place: 'Northern Canada · 1900–1940', level: 3,
-    img: 'frost', hero: 'frost', mainName: 'hares', mainUnit: 'million hares', dot: 1, dotLabel: '', foodName: 'Lynx (thousands)', predName: 'lynx',
+    img: 'lynx', hero: 'hare', mainName: 'hares', mainUnit: 'million hares', dot: 1, dotLabel: '', foodName: 'Lynx (thousands)', predName: 'lynx',
     brief: ['FUR TRADE RECORDS', 'For 200 years the Hudson’s Bay Company counted every lynx and hare pelt it bought.', 'The numbers go up and down like waves, about every 10 years.', 'Lynx eat snowshoe hares. When hares are many, lynx have many kittens. When lynx are many, hares crash.', 'Watch 40 years of the natural cycle with very light trapping.'],
     observeNote: 'History · light trapping', mission: 'The traders want lynx fur, but the lynx must survive until 1940. Set the rules.',
     afterHistory: 'The hares and the lynx rose and fell again and again. Each lynx peak came a year or two after a hare peak.',
@@ -92,7 +92,7 @@ Object.assign(window.CI, {
   },
   locust: {
     code: 'CASE 09', title: 'The Swarm', place: 'East Africa · 2019–2020', level: 2,
-    img: 'drought', hero: 'drought', mainName: 'locusts', mainUnit: 'swarm index', dot: 1, dotLabel: '', foodName: 'Farm crops',
+    img: 'locustswarm', hero: 'locustswarm', mainName: 'locusts', mainUnit: 'swarm index', dot: 1, dotLabel: '', foodName: 'Farm crops',
     brief: ['FOOD SECURITY ALERT', 'Desert locusts live alone and harmless in dry years.', 'After heavy rain, the desert turns green. Locusts breed fast, crowd together, change colour and form swarms.', 'A swarm of one square kilometre eats as much food in a day as 35,000 people.', 'Watch one year with no control.'],
     observeNote: 'One year · no control', mission: 'Save the harvest. You have 8 points.',
     afterHistory: 'The rains made the locusts boom. Swarms ate most of the crops, then crashed when the food and green plants ran out. In 2020 this really happened across East Africa.',
@@ -110,7 +110,7 @@ Object.assign(window.CI, {
   },
   starfish: {
     code: 'CASE 10', title: 'Crown of Thorns', place: 'Great Barrier Reef, Australia · 2010', level: 3,
-    img: 'lionfish', hero: 'lionfish', mainName: 'starfish', mainUnit: 'starfish / hectare', dot: 1, dotLabel: '', foodName: 'Coral cover',
+    img: 'cots', hero: 'cots', mainName: 'starfish', mainUnit: 'starfish / hectare', dot: 1, dotLabel: '', foodName: 'Coral cover',
     brief: ['REEF ALERT', 'The crown-of-thorns starfish eats living coral. One adult can eat a dinner-plate of coral every day.', 'Normally there are few. But when farm fertiliser washes into the sea, plankton blooms and millions of starfish larvae survive.', 'An outbreak can strip a reef in a few years.', 'Watch 15 years on this reef with no action.'],
     observeNote: 'Simulation · no action', mission: 'Keep the reef alive until 2025. You have 7 points.',
     afterHistory: 'The starfish exploded and ate most of the coral. Then, with no food left, the starfish crashed too. The reef was left as dead rubble.',
