@@ -29,7 +29,7 @@ window.CI = {
         why: 'Its effect gets stronger as the population gets denser, so it is density-dependent, like food shortage and disease.' }
     ],
     hints: ['Your herd ended too small or too big. Too many wolves or hunters wipe it out; too few and it keeps exploding.', 'The reindeer ate too much lichen. Keep the herd smaller, and start early.', 'The herd overshot the carrying capacity and starved. Slow the growth before food runs out.'],
-    answer: { ship: 1, hunt: 2 }, answerTxt: 'Ship the extras away above 900 + hunting permits at 10% (6 points). The herd stays below what the island can feed.',
+    answer: { ship: 1, hunt: 2 }, answerTxt: 'Ship the extras away above 1,300 + hunting permits at 10% (6 points). Shipping alone is not enough: hunting keeps the herd below what the island can feed.',
     photos: { more: 'reindeer', hay: 'lichen', winter: 'frost' },
     reporter: ['Show the class the grey line (history) and your line. What is different?', 'Which of your moves kept the herd near the carrying capacity?', 'What happened when the record winter came?']
   },

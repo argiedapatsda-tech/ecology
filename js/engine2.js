@@ -56,10 +56,10 @@
       const rain = this.rain(s.t) + s.flood; s.flood = 0;
       // breeding sites fill with rain, are emptied by people; tyres add sites
       s.C = clamp(0.05 + 0.85 * rain + (s.tyres ? 0.2 : 0) - (ctl.empty || 0) * 0.2, 0.03, 1.3);
-      let survive = 1 - (ctl.fish ? 0.3 : 0) - (s.t % 3 === 0 && ctl.sand ? 0.35 : ctl.sand ? 0.12 : 0);
+      let survive = 1 - (ctl.fish ? 0.22 : 0) - (s.t % 3 === 0 && ctl.sand ? 0.28 : ctl.sand ? 0.09 : 0);
       const born = s.M * 2.1 * s.C * Math.max(0.05, survive) * (1 - s.M / 900);
       const hatch = 6 * rain * (s.tyres ? 1.6 : 1) * (1 - 0.3 * (ctl.empty || 0)) * Math.max(0.05, survive);   // dry eggs stuck to jar walls hatch when rain refills them
-      const die = s.M * (0.72 + (ctl.fog ? 0.2 : 0));
+      const die = s.M * (0.72 + (ctl.fog ? 0.05 : 0));
       s.M = clamp(s.M + born + hatch - die, 0.5, 900);
       s.cases = Math.round(s.M * 0.9); s.total += s.cases; s.t++;
       return { rain, cases: s.cases };
@@ -77,7 +77,7 @@
     history() { const c = {}; const s = this.init(c); const out = [s.M], food = [s.C]; for (let i = 0; i < this.steps; i++) { if (i === 7) s.flood = 0.5; this.step(s, c); out.push(s.M); food.push(Math.min(1, s.C)); } return { main: out, food }; }
   };
   // a lazy neighbourhood stops emptying jars (wrap step)
-  { const d = E.CASES.dengue, st = d.step; d.step = function (s, ctl, R) { const c = s.lazy ? Object.assign({}, ctl, { empty: 0 }) : ctl; return st.call(this, s, c, R); }; }
+  { const d = E.CASES.dengue, st = d.step; d.step = function (s, ctl, R) { const c = s.lazy ? Object.assign({}, ctl, { empty: 0, sand: 0 }) : ctl;   /* people trust the smoke: they stop emptying jars AND stop adding sand */ return st.call(this, s, c, R); }; }
 
   // ---------------------------------------------------------------- CASE 06: YELLOWSTONE WOLVES AND ELK (predator returns, overshoot then S)
   E.CASES.wolves = {
@@ -94,12 +94,12 @@
       const births = s.E * 0.22 * (1 - s.E / (K * 1.6));
       const kills = s.Wo * 17 * s.E / (s.E + 4000);                      // each wolf eats ~22 elk a year when elk are many
       const hunt = s.E * (ctl.hunt || 0) * 0.04, starve = ctl.feed ? 0 : s.E * Math.max(0, s.E / K - 1) * 0.25;
-      s.E = clamp(s.E + births - kills - hunt - starve - s.E * 0.04 + (ctl.feed ? s.E * 0.02 : 0), 200, 40000);
+      s.E = clamp(s.E + births - kills - hunt - starve - s.E * 0.04 + (ctl.feed ? s.E * 0.06 : 0), 200, 40000);
       if (s.Wo > 0) s.Wo = clamp(s.Wo + s.Wo * 0.3 * Math.min(1, kills / s.Wo / 14) * (1 - s.Wo / 110) - s.Wo * 0.1 - (s.shootAll ? s.Wo * 0.3 : 0), 0, 140);
       if (s.Wo < 2) s.Wo = 0;
       // willows: browsed by elk; recover when elk are fewer (and wolves make elk avoid the rivers)
       const browse = s.E / 20000 * (s.Wo > 10 ? 0.55 : 1) * (ctl.fence ? 0.5 : 1);
-      s.V = clamp(s.V + 0.08 * (1 - s.V) - 0.1 * browse * s.V * 2, 0.05, 1);
+      s.V = clamp(s.V + 0.055 * (1 - s.V) - 0.1 * browse * s.V * 2, 0.05, 1);
       s.E = Math.round(s.E); s.Wo = Math.round(s.Wo); s.t++;
       return { kills, drop: (E0 - s.E) / E0 };
     },
@@ -121,7 +121,7 @@
     id: 'lynx', steps: 40, unit: 'Year', year0: 1900, budget: 6,
     histCtl: { quota: 3 },   // the history replay = light trapping (the real fur-trade years), as the screen says
     controls: [
-      { id: 'quota', name: 'Lynx trapping quota', kind: 'step', max: 3, cost: 0, icon: 'target', fmt: v => ['no limit', 'large', 'medium', 'small'][v], tip: 'Fur traders take lynx every winter. A quota limits them.' },
+      { id: 'quota', name: 'Lynx trapping quota', kind: 'step', max: 3, cost: 1, icon: 'target', fmt: v => ['no limit', 'large', 'medium', 'small'][v], tip: 'Fur traders take lynx every winter. A quota limits them, but you must pay inspectors to check it. Too small a quota means too few pelts for the traders.' },
       { id: 'refuge', name: 'Protected forest refuges', kind: 'step', max: 2, cost: 2, icon: 'leaf', fmt: v => v ? v * 10 + '% of forest' : 'none', tip: 'Dense spruce where hares can hide and lynx are never trapped.' },
       { id: 'closed', name: 'Close trapping when lynx are few', kind: 'toggle', cost: 2, icon: 'shield', fmt: v => v ? 'on' : 'off', tip: 'If lynx numbers fall low, nobody traps that year.' }
     ],
@@ -131,16 +131,16 @@
       const eaten = 0.05 * s.H * s.L * (1 - ref);
       const H = s.H + 0.6 * s.H * (1 - s.H / 170) - eaten;
       let L = s.L + 0.0105 * s.H * s.L * (1 - ref * .5) - 0.34 * s.L;
-      const rate = [0.62, 0.22, 0.12, 0.05][ctl.quota || 0] * (ctl.closed && s.L < 4 ? 0 : 1);
+      const rate = [0.62, 0.3, 0.17, 0.07][Math.max(0, (ctl.quota || 0) - (s.loose ? 1 : 0))] * (ctl.closed && s.L < 4 && !(s.greedy > 0) ? 0 : 1);   /* doubled trapping ignores the closure rule */
       const trap = L * Math.min(0.9, rate * (s.greedy > 0 ? 3.6 : 1)); if (s.greedy > 0) s.greedy--; L -= trap; s.pelts += trap;
-      if (s.fire) { s.fire = false; s.H *= 0.6; }
-      s.H = clamp(H * (s.fireNow ? 0.6 : 1), 0.3, 200); s.fireNow = false; s.L = clamp(L, 0, 60); if (s.L < 0.4) s.L = 0;
+      if (s.fire) { s.fire = false; s.H *= 0.4; }
+      s.H = clamp(H * (s.fireNow ? 0.4 : 1), 0.3, 200); s.fireNow = false; s.L = clamp(L, 0, 60); if (s.L < 0.4) s.L = 0;
       s.t++; return { trap };
     },
     view(s) { return { main: s.H, food: Math.min(1, s.L / 25), pred: s.L }; },
     goals(s) { return [
-      { txt: 'Lynx still alive in 1940 (at least 3 thousand)', ok: s.L >= 3, val: s.L.toFixed(1) + 'k' },
-      { txt: 'Traders got at least 45 thousand pelts', ok: s.pelts >= 45, val: Math.round(s.pelts) + 'k' },
+      { txt: 'Lynx still healthy in 1940 (at least 12 thousand)', ok: s.L >= 12, val: s.L.toFixed(1) + 'k' },
+      { txt: 'Traders got at least 55 thousand pelts', ok: s.pelts >= 55, val: Math.round(s.pelts) + 'k' },
       { txt: 'Hares never wiped out (still 5 million or more)', ok: s.H >= 5, val: s.H.toFixed(0) + 'M' }
     ]; },
     alerts: [
@@ -157,12 +157,12 @@
       { id: 'bust', name: 'Toad-busting nights', kind: 'step', max: 2, cost: 2, icon: 'hand', fmt: v => ['none', 'monthly', 'weekly'][v], tip: 'Volunteers collect adult toads at night.' },
       { id: 'ponds', name: 'Fence breeding ponds', kind: 'toggle', cost: 2, icon: 'fence', fmt: v => v ? 'on' : 'off', tip: 'Toads must lay eggs in water. A low fence keeps them out.' },
       { id: 'teach', name: 'Teach quolls to avoid toads', kind: 'toggle', cost: 2, icon: 'eye', fmt: v => v ? 'on' : 'off', tip: 'Feed quolls a small toad sausage that makes them sick but not dead: they learn never to eat toads.' },
-      { id: 'trap', name: 'Tadpole traps', kind: 'toggle', cost: 1, icon: 'drop', fmt: v => v ? 'on' : 'off', tip: 'Traps use the toads’ own smell to catch tadpoles.' }
+      { id: 'trap', name: 'Tadpole traps', kind: 'toggle', cost: 2, icon: 'drop', fmt: v => v ? 'on' : 'off', tip: 'Traps use the toads’ own smell to catch tadpoles.' }
     ],
     init(ctl) { return { t: 0, T: 102, Q: 1, wet: false }; },
     step(s, ctl, R) {
-      const breed = 1.45 * (ctl.ponds ? 0.62 : 1) * (ctl.trap ? 0.85 : 1) * (s.wet ? 1.5 : 1); s.wet = false;
-      const K = 400000 * (ctl.ponds ? 0.3 : 1) * (s.pets ? 1.3 : 1);
+      const breed = 1.45 * (ctl.ponds ? 0.58 : 1) * (ctl.trap ? 0.85 : 1) * (s.wet ? 1.5 : 1); s.wet = false;
+      const K = 400000 * (ctl.ponds ? 0.26 : 1) * (s.pets ? 1.3 : 1);
       s.T = clamp(s.T + s.T * breed * (1 - s.T / K) - s.T * (ctl.bust || 0) * 0.1 - s.T * 0.2, 10, K);
       const poison = Math.min(1, s.T / 30000) * (ctl.teach ? 0.05 : 0.45);
       s.Q = clamp(s.Q - s.Q * poison + 0.12 * s.Q * (1 - s.Q), 0, 1);
@@ -221,11 +221,11 @@
     controls: [
       { id: 'divers', name: 'Diver injection teams', kind: 'step', max: 2, cost: 2, icon: 'target', fmt: v => ['none', '1 boat', '2 boats'][v], tip: 'Divers inject each starfish with vinegar or bile salt. It dies in a day.' },
       { id: 'runoff', name: 'Cut farm fertiliser run-off', kind: 'toggle', cost: 3, icon: 'drop', fmt: v => v ? 'on' : 'off', tip: 'Fertiliser feeds plankton, and starfish larvae eat plankton.' },
-      { id: 'triton', name: 'Protect predator fish and tritons', kind: 'toggle', cost: 2, icon: 'shield', fmt: v => v ? 'no-take zones' : 'off', tip: 'Some fish and giant triton snails eat young starfish.' }
+      { id: 'triton', name: 'Protect predator fish and tritons', kind: 'toggle', cost: 3, icon: 'shield', fmt: v => v ? 'no-take zones' : 'off', tip: 'Some fish and giant triton snails eat young starfish.' }
     ],
     init(ctl) { return { t: 0, Sf: 4, Co: 0.6, bleach: false, farm: false }; },
     step(s, ctl, R) {
-      const larvae = (ctl.runoff ? 0.45 : 1) * (s.farm > 0 ? 2.6 : 1);
+      const larvae = (ctl.runoff ? 0.45 : 1) * (s.farm > 0 ? 3.6 : 1);
       const born = s.Sf * 1.3 * larvae * Math.min(1, s.Co * 2), pred = s.Sf * (ctl.triton ? 0.2 : 0.08), inj = s.Sf * (ctl.divers || 0) * 0.2;
       const starve = s.Sf * Math.max(0, 0.25 - s.Co) * 2.5;
       s.Sf = clamp(s.Sf + born - pred - inj - starve - s.Sf * 0.25, 0.2, 400);

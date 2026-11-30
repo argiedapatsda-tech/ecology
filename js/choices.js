@@ -80,7 +80,7 @@
       traders: [
         { t: 'Keep the same quota', fx: s => {}, act: 'keep', tone: 'good', caption: 'The quota stays. The trapper brings in the usual number of pelts.', why: 'Enough lynx survive to breed, and the traders still get pelts every year.' },
         { t: 'Double the trapping: prices are high now', fx: s => { s.greedy = 8; }, act: 'greedy', tone: 'bad', caption: 'Traps everywhere: half of the lynx are caught, and the pelt pile grows.', why: 'Too many lynx are killed and the predator population can crash.' },
-        { t: 'Double it this year only, then go back to normal', fx: s => { s.greedy = 3; }, act: 'greedy', tone: 'bad', caption: 'One heavy year kills many breeding lynx. It takes years for the lynx to recover.', why: 'Lynx breed slowly. Losing many adults in one year hurts for many years.' },
+        { t: 'A small change: raise the quota by one level from now on', fx: s => { s.loose = 1; }, act: 'greedy', tone: 'bad', caption: 'Every winter the traps take a little more. Year after year, fewer lynx are left to breed.', why: 'A small extra harvest EVERY year adds up. The lynx cannot replace the adults fast enough.' },
         { t: 'Trap only male lynx so the females can still have kittens', fx: s => { s.greedy = 6; }, act: 'greedy', tone: 'bad', caption: 'Traps cannot choose: males and females are caught alike.', why: 'A trap catches any lynx that steps in it.' }]
     },
     toads: {

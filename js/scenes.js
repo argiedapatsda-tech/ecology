@@ -191,7 +191,7 @@ window.SCENES = {
       }
     },
     starve: { act: 'starve', caption: 'Mass starvation: the lichen is gone, and weak reindeer collapse.', dur: 7000 },
-    shipout: { act: 'shipout', tone: 'good', caption: 'The herd passed 900: the extra reindeer walk onto the ship and are taken to the mainland.', dur: 7000 },
+    shipout: { act: 'shipout', tone: 'good', caption: 'The herd passed 1,300: the extra reindeer walk onto the ship and are taken to the mainland.', dur: 7000 },
     planShots: {
       wolves: { act: 'wolves', tone: 'info', caption: 'A boat lands wolves on the island. The pack runs into the herd and chases the reindeer.', dur: 8000 },
       hunt: { act: 'hunt', tone: 'info', caption: 'Hunters with permits shoot a share of the herd every year.', dur: 7000 },

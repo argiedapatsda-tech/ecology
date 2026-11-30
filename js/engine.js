@@ -10,7 +10,7 @@
       { id: 'wolves', name: 'Release wolves', kind: 'step', max: 3, cost: 2, icon: 'wolf', fmt: v => v ? v * 2 + ' wolves' : 'none', tip: 'Wolves are the natural predator of reindeer.' },
       { id: 'hunt', name: 'Hunting permits', kind: 'step', max: 5, cost: 1, icon: 'target', fmt: v => v ? v * 5 + '% of herd / year' : 'none', tip: 'Hunters remove a share of the herd every year.' },
       { id: 'fence', name: 'Fence off lichen', kind: 'step', max: 3, cost: 2, icon: 'fence', fmt: v => v ? v * 10 + '% of island' : 'none', tip: 'Reindeer cannot eat inside the fence.' },
-      { id: 'ship', name: 'Ship extras away', kind: 'toggle', cost: 4, icon: 'ship', fmt: v => v ? 'above 900' : 'off', tip: 'When the herd passes 900, move the extras to the mainland.' }
+      { id: 'ship', name: 'Ship extras away', kind: 'toggle', cost: 4, icon: 'ship', fmt: v => v ? 'above 1,300' : 'off', tip: 'When the herd passes 1,300, move the extras to the mainland.' }
     ],
     init(ctl) { return { t: 0, N: 29, L: 1, W: (ctl.wolves || 0) * 2, crash: 0, maxDrop: 0, log: [], hayYears: 0, extra: 0 }; },
     step(s, ctl, R) {
@@ -38,7 +38,7 @@
       // record winter: snow buries the lichen; thin, hungry animals die in huge numbers
       if (s.harsh) { const lost = s.N * Math.min(0.99, 0.3 + 1.25 * Math.max(0, 1 - s.L / 0.6)); s.N -= lost; starveT += lost; }
       let ship = 0;
-      if (ctl.ship && s.N > 900) { ship = (s.N - 900) * 0.9; s.N -= ship; }
+      if (ctl.ship && s.N > 1300) { ship = (s.N - 1300) * 0.9; s.N -= ship; }
       if (s.hayYears > 0) s.hayYears--;
       s.harsh = false;
       if (s.N < 2) s.N = 0;

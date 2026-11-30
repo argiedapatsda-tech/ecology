@@ -68,8 +68,8 @@ Object.assign(window.CI, {
       { q: 'With no trapping limit, the lynx died out. What happened to the hares then?', opts: ['They grew to the limit of their food', 'They died out too', 'They turned into lynx', 'They stayed exactly the same'], why: 'Without their predator, the hares were limited only by food: their carrying capacity.' },
       { q: 'Protected forest refuges helped the hares hide. This reduced…', opts: ['Predation', 'Immigration', 'The birth rate of hares', 'Photosynthesis'], why: 'Hiding places lower the number of prey each predator can catch.' }
     ],
-    hints: ['The lynx died out. Trapping took too many predators.', 'The traders got too few pelts. A tiny quota is safe but earns nothing.', 'The hares crashed too far.'],
-    answer: { quota: 2, refuge: 1, closed: 1 }, answerTxt: 'Medium quota + 10% refuges + close trapping when lynx are few (4 points).',
+    hints: ['The lynx died out. Trapping took too many predators.', 'The traders got too few pelts. A small quota is safe for the lynx but earns too little.', 'The hares crashed too far.'],
+    answer: { quota: 2, refuge: 1, closed: 1 }, answerTxt: 'Medium quota + 10% refuges + close trapping when lynx are few (6 points). A large quota kills too many lynx; a small one gives the traders too few pelts. Keep the quota when fur prices rise.',
     photos: {}, reporter: ['Point to a hare peak and the lynx peak after it. Why the delay?', 'What would happen with no trapping rules?', 'Is predation density-dependent?']
   },
   toads: {
@@ -87,7 +87,7 @@ Object.assign(window.CI, {
       { q: 'Teaching quolls not to eat toads changed which factor?', opts: ['Deaths in the quoll population', 'Births in the toad population', 'Immigration of toads', 'The rainfall'], why: 'Quolls that learn to avoid toads no longer die from the poison.' }
     ],
     hints: ['The quolls died. They need to learn to avoid toads.', 'Too many toads. Attack where they breed, not only the adults.'],
-    answer: { ponds: 1, teach: 1, trap: 1, bust: 1 }, answerTxt: 'Fence ponds + teach quolls + tadpole traps + monthly toad-busting (7 points). Stop children moving toads.',
+    answer: { ponds: 1, teach: 1, bust: 1 }, answerTxt: 'Fence ponds + teach quolls + monthly toad-busting (6 points); tadpole traps can replace the toad-busting. Stop children moving toads.',
     photos: {}, reporter: ['Why did the toad population explode?', 'Which move protected the quolls?', 'Why is it so hard to remove an invasive species once it spreads?']
   },
   locust: {
@@ -123,7 +123,7 @@ Object.assign(window.CI, {
       { q: 'Protecting fish and tritons that eat young starfish is…', opts: ['Biological control', 'Competition', 'Emigration', 'Mutualism'], why: 'Natural predators help keep the pest population down.' }
     ],
     hints: ['The coral was eaten. Stop the starfish while there are few, and cut what feeds their larvae.', 'Starfish were still too many at the end. Keep the divers working.'],
-    answer: { divers: 1, runoff: 1, triton: 1 }, answerTxt: 'One diver boat + cut farm run-off + no-take zones for predators (7 points). Pay the farmers.',
+    answer: { divers: 2, runoff: 1 }, answerTxt: 'Two diver boats + cut farm run-off (7 points). Predator protection is good but too slow on its own. Pay the farmers.',
     photos: {}, reporter: ['Why did the starfish crash in the history?', 'Which move attacked the cause, not just the starfish?', 'What did the heatwave do?']
   }
 });
