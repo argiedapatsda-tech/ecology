@@ -48,7 +48,7 @@
       { id: 'empty', name: 'Empty water containers', kind: 'step', max: 2, cost: 3, icon: 'drop', fmt: v => ['none', 'every 2 weeks', 'every week'][v], tip: 'Mosquitoes lay eggs in any still water: jars, tyres, pots.' },
       { id: 'fish', name: 'Guppy fish in water jars', kind: 'toggle', cost: 2, icon: 'leaf', fmt: v => v ? 'every jar' : 'off', tip: 'Small fish eat the larvae (wrigglers) in the jars.' },
       { id: 'sand', name: 'Larvicide sand (abate)', kind: 'toggle', cost: 1, icon: 'spray', fmt: v => v ? 'every 3 months' : 'off', tip: 'Kills larvae in water you must keep.' },
-      { id: 'fog', name: 'Fogging trucks', kind: 'toggle', cost: 2, icon: 'spray', fmt: v => v ? 'every month' : 'off', tip: 'Smoke kills flying adults for a few days.' }
+      { id: 'fog', name: 'Fogging trucks', kind: 'toggle', cost: 2, icon: 'spray', fmt: v => v ? 'every month' : 'off', tip: 'Smoke kills flying adults for a few days, but not the larvae (wrigglers) in the water.' }
     ],
     init(ctl) { return { t: 0, M: 8, C: 0.35, cases: 0, tyres: true, flood: 0, total: 0 }; },
     rain(t) { return [0.1, 0.05, 0.1, 0.25, 0.6, 0.8, 0.85, 0.95, 1, 0.8, 0.4, 0.15][t % 12]; },
@@ -86,7 +86,7 @@
       { id: 'packs', name: 'Release wolf packs', kind: 'step', max: 3, cost: 2, icon: 'wolf', fmt: v => v ? v * 7 + ' wolves' : 'none', tip: 'Wolves were all killed here by 1926. Bring them back.' },
       { id: 'hunt', name: 'Elk hunting permits', kind: 'step', max: 3, cost: 1, icon: 'target', fmt: v => v ? v * 4 + '% of elk / year' : 'none', tip: 'Hunters outside the park remove some elk.' },
       { id: 'fence', name: 'Fence river willows', kind: 'toggle', cost: 2, icon: 'fence', fmt: v => v ? 'on' : 'off', tip: 'Willows by the river can regrow inside fences.' },
-      { id: 'feed', name: 'Winter hay for elk', kind: 'toggle', cost: 1, icon: 'leaf', fmt: v => v ? 'every winter' : 'off', tip: 'Feed the elk so fewer starve.' }
+      { id: 'feed', name: 'Winter hay for elk', kind: 'toggle', cost: 1, icon: 'leaf', fmt: v => v ? 'every winter' : 'off', tip: 'Feed the elk so fewer starve. More elk survive, so more willows get eaten.' }
     ],
     init(ctl) { return { t: 0, E: 14000, Wo: (ctl.packs || 0) * 7, V: 0.25, kill: 0, shot: false }; },
     step(s, ctl, R) {

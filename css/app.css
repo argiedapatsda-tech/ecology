@@ -151,6 +151,7 @@ textarea.field{width:100%;font-family:var(--sans);font-size:17px;min-height:84px
 #graphP .gh{display:flex;justify-content:space-between;align-items:baseline;padding:11px 14px 0;gap:8px}
 #graphP h3{font-size:19px}
 #graph{flex:1;width:100%;min-height:0}
+.intel{margin-top:14px;border:1px solid rgba(240,123,94,.45);background:rgba(240,123,94,.08);border-radius:10px;padding:10px 14px}.intel .ih{font-weight:700;color:#ffb4a6;font-size:15px;display:flex;gap:7px;align-items:center}.intel .ih svg{width:16px;height:16px}.intel ul{margin:6px 0 4px 18px;padding:0;font-size:15px;line-height:1.45}.intel li{margin:3px 0}.intel .in{font-size:13px;color:var(--mut)}
 .failsnap{width:150px;flex:none;transform:rotate(-4deg);background:#f4f1ea;padding:6px 6px 22px;position:relative;box-shadow:0 6px 16px rgba(0,0,0,.4)}
 .failsnap{padding-bottom:6px!important}.failsnap .under{display:flex;flex-direction:column;align-items:center;gap:2px;padding-top:6px;color:#333;font-size:11px;text-align:center;line-height:1.25}.failsnap .under b{color:#c0392b;font-family:var(--mono);font-weight:800;letter-spacing:.12em;font-size:13px;border:2px solid #c0392b;padding:0 6px;border-radius:4px}
 .failsnap img,.failsnap .badge{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}

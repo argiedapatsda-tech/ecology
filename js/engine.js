@@ -77,7 +77,7 @@
     controls: [
       { id: 'ducks', name: 'Duck flocks', kind: 'step', max: 2, cost: 2, icon: 'duck', fmt: v => v ? v + (v > 1 ? ' flocks' : ' flock') : 'none', tip: 'Ducks walk through the field and eat snails.' },
       { id: 'pick', name: 'Hand-pick egg clusters', kind: 'step', max: 2, cost: 2, icon: 'hand', fmt: v => ['none', 'once a week', 'every day'][v], tip: 'Crush the pink egg clusters before they hatch.' },
-      { id: 'spray', name: 'Spray pesticide', kind: 'toggle', cost: 1, icon: 'spray', fmt: v => v ? 'each crop' : 'off', tip: 'Cheap and fast. Kills most snails.' },
+      { id: 'spray', name: 'Spray pesticide', kind: 'toggle', cost: 1, icon: 'spray', fmt: v => v ? 'each crop' : 'off', tip: 'Cheap and fast. Kills most snails, but it also kills frogs and poisons any ducks in the field.' },
       { id: 'drain', name: 'Drain the field', kind: 'toggle', cost: 1, icon: 'drop', fmt: v => v ? 'mid-crop' : 'off', tip: 'Snails need water. Drying the field kills many.' }
     ],
     init(ctl) { return { t: 0, S: 2, Rc: 1, F: 1, D: (ctl.ducks || 0), harvest: [], mesh: false, sell: false, poisoned: false, log: [] }; },

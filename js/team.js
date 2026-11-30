@@ -227,10 +227,13 @@ async function observe() {
   drawAll();
   await infoCard({ tag: 'History', title: 'What happened?', body: `<p>${INFO.afterHistory}</p><p style="color:var(--mut);font-size:15px">The grey line on the graph stays as a record of this history.</p>`, btn: 'START THE INVESTIGATION', photo: INFO.hero });
   for (const q of INFO.observeQs) await question(q, 'Investigation');
-  await infoCard({ tag: 'Your mission', title: 'Your mission', body: `<p>${INFO.mission}</p><div class="checks">${C.goals(C.init({})).map(g => `<div class="check ok" style="opacity:1;border-color:var(--line)"><span class="st" style="background:none;border-color:var(--amb);color:var(--amb)">${ic('target')}</span>${g.txt}</div>`).join('')}</div>`, btn: 'PLAN YOUR MOVES', photo: INFO.img });
+  await infoCard({ tag: 'Your mission', title: 'Your mission', body: `<p>${INFO.mission}</p><div class="checks">${C.goals(C.init({})).map(g => `<div class="check ok" style="opacity:1;border-color:var(--line)"><span class="st" style="background:none;border-color:var(--amb);color:var(--amb)">${ic('target')}</span>${g.txt}</div>`).join('')}</div>${intelHtml()}`, btn: 'PLAN YOUR MOVES', photo: INFO.img });
   plan();
 }
 
+function intelHtml() { const L = (window.INTEL || {})[CID]; if (!L) return '';
+  return `<div class="intel"><div class="ih">${ic('alert')} Field intel: what can happen here</div><ul>${L.map(x => `<li>${x.t}</li>`).join('')}</ul><div class="in">Read this before you plan. Any of these can happen during your mission.</div></div>`; }
+function showIntel() { sfx('click'); infoCard({ tag: 'Field intel', title: 'What can happen here', body: intelHtml(), btn: 'BACK TO PLANNING' }); }
 function cost() { return C.controls.reduce((a, c) => a + (ctl[c.id] || 0) * c.cost, 0); }
 function plan() {
   setPhase('plan'); danger(false); C.controls.forEach(c => { if (ctl[c.id] === undefined) ctl[c.id] = 0; });
@@ -247,7 +250,7 @@ function renderPlan() {
       : `<button class="sbtn" ${v <= 0 ? 'disabled' : ''} onclick="setCtl('${c.id}',${v - 1})">−</button><button class="sbtn" ${v >= c.max || !canUp ? 'disabled' : ''} onclick="setCtl('${c.id}',${v + 1})">+</button>`;
     return `<div class="ctl ${v ? 'on' : ''}"><div class="h">${ic(c.icon)}${c.name}</div><div class="tip">${c.tip}</div><div class="row"><span class="val">${c.fmt(v)}</span>${input}</div><div class="cost">${c.cost} point${c.cost > 1 ? 's' : ''}${c.kind === 'step' ? ' per step' : ''}</div></div>`; }).join('');
   dock(`<div class="dockrow"><div class="ctls">${cards}</div><div class="side"><div class="eyebrow" style="font-size:11px">Ranger points · ${left} left</div><div class="pts">${Array.from({ length: C.budget }, (_, i) => `<span class="${i < cost() ? 'used' : ''}"></span>`).join('')}</div>
-    ${fails >= 2 ? `<button class="btn ghost" style="padding:8px 10px;font-size:13px" onclick="showAnswer()">Show a working plan</button>` : ''}
+    <button class="btn ghost" style="padding:8px 10px;font-size:13px;justify-content:center" onclick="showIntel()">${ic('alert')} Field intel</button>
     <button class="btn" style="margin-top:auto;justify-content:center" onclick="predict()">LOCK IN PLAN ${ic('check')}</button></div></div>`);
   S = C.init(ctl); shownN = C.view(S).main; series = freshSeries(); renderLive(false); syncDots(true);
 }
