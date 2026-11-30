@@ -7,14 +7,14 @@ function gy(x, z) { let h = Math.sin(x * .1) * .4 + Math.cos(z * .12) * .3; for 
 const inPond = (x, z) => PONDS.some(([px, pz, r]) => Math.hypot(x - px, z - pz) < r);
 makeWorld({
   name: 'toads', models: 'media/models/toads.glb', sky: 0xb8cfdc, nightSky: 0x101a2a, fog: [30, 110], start: 'field', autoShots: ['field', 'pond'], minDist: .3,
-  shots: { field: [[-20, 12, 26], [0, 0, 2]], pond: [[-4.5, 2.2, 11], [-10, -.2, 6]], close: [[-2, 1.2, 4], [0, 0, 0]], road: [[22, 12, 37], [28, .5, 23]], night: [[-6, 3, 10], [-2, .2, 2]] },
+  shots: { field: [[-20, 12, 26], [0, 0, 2]], pond: [[-4.5, 2.2, 11], [-10, -.2, 6]], close: [[-2, 1.2, 4], [0, 0, 0]], road: [[34, 4, 11], [27, .8, 18]], night: [[-6, 3, 10], [-2, .2, 2]] },
   build(K) {
     const { scene, W } = K;
     const g = new THREE.PlaneGeometry(140, 110, 120, 90); g.rotateX(-Math.PI / 2); const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, gy(p.getX(i), p.getZ(i))); g.computeVertexNormals();
     scene.add(new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: 0x8a7a4a })));
     W.pondM = PONDS.map(([x, z, r]) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 28), new THREE.MeshStandardMaterial({ color: 0x4f6f5a, roughness: .1, transparent: true, opacity: .85 })); m.rotation.x = -Math.PI / 2; m.position.set(x, -.12, z); scene.add(m); return m; });
     // sugarcane rows around the field
-    for (let x = -50; x < 50; x += 1.2) for (let z = -40; z < 40; z += 1.4) { if (Math.abs(x) < 26 && Math.abs(z) < 22) continue; CANE.push([x + R() * .3, z + R() * .3, 2.2 + R() * 1.2]); }
+    for (let x = -50; x < 50; x += 1.2) for (let z = -40; z < 40; z += 1.4) { if ((Math.abs(x) < 26 && Math.abs(z) < 22) || Math.abs(x - 28) < 5) continue; CANE.push([x + R() * .3, z + R() * .3, 2.2 + R() * 1.2]); }
     const cane = K.inst(new THREE.CylinderGeometry(.04, .05, 1, 5).translate(0, .5, 0), CANE.length * 3, new THREE.MeshLambertMaterial({ color: 0x7a9a3a })); let k = 0;
     for (const [x, z, h] of CANE) for (let j = 0; j < 3; j++) K.place(cane, k++, x + (j - 1) * .12, gy(x, z), z, 0, [1, h, 1], (R() - .5) * .15, (R() - .5) * .15); cane.count = k;
     // pond fences (low mesh), tadpole traps, egg strings, tadpoles
@@ -23,7 +23,20 @@ makeWorld({
     W.eggs = K.inst(new THREE.SphereGeometry(.025, 6, 4), 2400, new THREE.MeshBasicMaterial({ color: 0x111111 })); W.strings = [];
     W.tad = K.inst(new THREE.SphereGeometry(.04, 6, 4).scale(1.6, .7, 1), 300, new THREE.MeshLambertMaterial({ color: 0x1a1a1a }));
     W.toads = []; W.tIM = K.inst(K.G.toad, 160, K.mat()); W.quolls = []; W.qIM = K.inst(K.G.quoll, 14, K.mat());
-    W.car = new THREE.Group(); const cb = new THREE.Mesh(new THREE.BoxGeometry(2, 1.2, 4), new THREE.MeshLambertMaterial({ color: 0xd9a03a })); cb.position.y = .8; W.car.add(cb); W.car.position.set(28, 0, 40); scene.add(W.car);
+    // dirt road through the cane (x = 28) + a real-looking family car + a sign to the next town
+    { const rg = new THREE.PlaneGeometry(6, 100, 6, 100); rg.rotateX(-Math.PI / 2); const rp = rg.attributes.position; for (let i = 0; i < rp.count; i++) { rp.setX(i, rp.getX(i) + 28); rp.setY(i, gy(rp.getX(i), rp.getZ(i)) + .04); } rg.computeVertexNormals(); scene.add(new THREE.Mesh(rg, new THREE.MeshLambertMaterial({ color: 0xb9a27a }))); }
+    W.car = new THREE.Group(); { const paint = new THREE.MeshStandardMaterial({ color: 0xc8302a, roughness: .35, metalness: .3 }), glass = new THREE.MeshStandardMaterial({ color: 0x1d2a38, roughness: .1, metalness: .5 }), tyre = new THREE.MeshLambertMaterial({ color: 0x151515 }), rim = new THREE.MeshLambertMaterial({ color: 0xbfbfbf });
+      const body = new THREE.Mesh(new THREE.BoxGeometry(1.9, .65, 4.3), paint); body.position.y = .72; W.car.add(body);
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(1.75, .62, 2.3), paint); cab.position.set(0, 1.33, .25); W.car.add(cab);
+      [[0, 1.35, -.92, 1.6, .5, .04], [0, 1.35, 1.42, 1.6, .5, .04], [.89, 1.35, .25, .04, .48, 2.1], [-.89, 1.35, .25, .04, .48, 2.1]].forEach(([x, y, z, w, h, d]) => { const g = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), glass); g.position.set(x, y, z); W.car.add(g); });
+      for (const [x, z] of [[.95, -1.4], [-.95, -1.4], [.95, 1.4], [-.95, 1.4]]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.38, .38, .28, 18), tyre); w.rotation.z = Math.PI / 2; w.position.set(x, .38, z); W.car.add(w); const r = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .3, 12), rim); r.rotation.z = Math.PI / 2; r.position.set(x * 1.02, .38, z); W.car.add(r); }
+      for (const x of [.65, -.65]) { const hl = new THREE.Mesh(new THREE.BoxGeometry(.38, .16, .05), new THREE.MeshBasicMaterial({ color: 0xfff3c0 })); hl.position.set(x, .82, -2.16); W.car.add(hl); const tl = new THREE.Mesh(new THREE.BoxGeometry(.34, .16, .05), new THREE.MeshBasicMaterial({ color: 0xff2a1a })); tl.position.set(x, .85, 2.16); W.car.add(tl); }
+      W.car.position.set(28, gy(28, 18), 18); W.car.visible = false; scene.add(W.car); }
+    // blue buckets full of toads (carried by the children)
+    W.buckets = [0, 1].map(() => { const b = new THREE.Group(); const c = new THREE.Mesh(new THREE.CylinderGeometry(.26, .2, .38, 16, 1, true), new THREE.MeshLambertMaterial({ color: 0x2a7fd4, side: THREE.DoubleSide })); b.add(c); const bot = new THREE.Mesh(new THREE.CircleGeometry(.2, 16), new THREE.MeshLambertMaterial({ color: 0x1d5fa0 })); bot.rotation.x = -Math.PI / 2; bot.position.y = -.18; b.add(bot);
+      for (let i = 0; i < 4; i++) { const t = new THREE.Mesh(K.G.toad, K.mat()); t.scale.setScalar(2.2); t.position.set(Math.cos(i * 1.6) * .1, .1 + (i % 2) * .05, Math.sin(i * 1.6) * .1); t.rotation.y = i * 1.6; b.add(t); } b.visible = false; scene.add(b); return b; });
+    { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 160; const x = cv.getContext('2d'); x.fillStyle = '#1f6b3a'; x.fillRect(0, 0, 512, 160); x.strokeStyle = '#fff'; x.lineWidth = 8; x.strokeRect(8, 8, 496, 144); x.fillStyle = '#fff'; x.font = 'bold 58px sans-serif'; x.textAlign = 'center'; x.fillText('NEXT TOWN  80 km  ↑', 256, 100);
+      W.sign = new THREE.Group(); const pl = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), side: THREE.DoubleSide })); pl.position.y = 2.2; W.sign.add(pl); for (const px of [-1.3, 1.3]) { const post = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 2.2), new THREE.MeshLambertMaterial({ color: 0x777777 })); post.position.set(px, 1.1, 0); W.sign.add(post); } W.sign.position.set(32.2, gy(32.2, 0), 0); W.sign.rotation.y = -0.35; scene.add(W.sign); }
     W.torch = new THREE.PointLight(0xfff0c0, 0, 10); scene.add(W.torch); W.sausage = new THREE.Mesh(new THREE.CapsuleGeometry(.03, .1, 4, 6), new THREE.MeshLambertMaterial({ color: 0x8a3a2a })); W.sausage.visible = false; scene.add(W.sausage);
   },
   update(K, S, ctx) {
@@ -39,6 +52,7 @@ makeWorld({
     const nStr = Math.min(30, Math.round(want / 5 * (W.fenceOn ? .3 : 1))); while (W.strings.length < nStr) { const pi = R() * 3 | 0, [px, pz, r] = PONDS[pi], a = R() * 6.28, rr = r * (.4 + R() * .5); W.strings.push({ x: px + Math.cos(a) * rr, z: pz + Math.sin(a) * rr, a: R() * 6, len: 60 + R() * 40 }); } while (W.strings.length > nStr) W.strings.pop();
   },
   reset(K) { K.W.toads = []; K.W.quolls = []; },
+  afterAct(K) { const W = K.W; if (W.car) { W.car.visible = false; W.car.position.set(28, gy(28, 18), 18); } (W.buckets || []).forEach(b => { b.visible = false; K.scene.add(b); }); },
   acts: {
     async boom(K, s, dur) { K.setShot('pond', dur); const W = K.W; for (let i = 0; i < 8; i++) W.strings.push({ x: -10 + (R() - .5) * 5, z: 6 + (R() - .5) * 5, a: R() * 6, len: 90 }); for (let i = 0; i < 40; i++) W.toads.push(new Critter(-10 + (R() - .5) * 8, 0, 6 + (R() - .5) * 8, { s: 1.4, mode: 'hop', grow: 1 })); await sleep(dur); },
     async poison(K, s, dur) { K.setShot('night', dur); K.env.nightTo = .7; const W = K.W; let q = W.quolls.find(x => !x.dead); if (!q) { q = { x: -6, z: 2, a: 0, t: 0, dead: 0 }; W.quolls.push(q); } q.wise = false; let toad = W.toads.find(t => t.alive); if (!toad) { toad = new Critter(-2, 0, 2, { s: 3, mode: 'hop' }); W.toads.push(toad); } toad.x = -2; toad.z = 2; toad.state = 'hold'; q.x = -6; q.z = 2.5; q.bite = toad; await sleep(dur); },
@@ -46,9 +60,14 @@ makeWorld({
     async fencepond(K, s, dur) { K.setShot('pond', dur); const W = K.W; W.fenceOn = true; W.fences.forEach(f => f.visible = true); W.toads.filter(t => t.alive).slice(0, 12).forEach((t, i) => { t.x = -10 + Math.cos(i) * 7; t.z = 6 + Math.sin(i) * 7; t.goto(-10, 6, 1.2, 'hold'); t.bounce = 1; }); await sleep(dur); W.toads.forEach(t => { if (t.state === 'hold') t.state = 'idle'; }); },
     async teach(K, s, dur) { K.setShot('close', dur); K.env.nightTo = .5; const W = K.W; let q = W.quolls.find(x => !x.dead); if (!q) { q = { x: -3, z: 0, a: 0, t: 0, dead: 0 }; W.quolls.push(q); } q.x = -2.5; q.z = 0; q.wise = false; W.sausage.visible = true; W.sausage.position.set(-.8, gy(-.8, 0) + .05, 0); q.lesson = 1; await sleep(dur * .45); W.sausage.visible = false; q.lesson = 2; const toad = W.toads.find(t => t.alive) || W.toads[W.toads.push(new Critter(1, 0, .5, { s: 3, mode: 'hop' })) - 1]; toad.x = .8; toad.z = .4; toad.state = 'hold'; await sleep(dur * .55); q.wise = true; q.lesson = 0; },
     async tadtrap(K, s, dur) { K.setShot('pond', dur); K.W.trapOn = true; await sleep(dur); },
-    async pets(K, s, dur) { K.setShot('road', dur); const W = K.W; K.person(0, 26, gy(26, 24), 24, Math.PI / 2, 'basket', 0xe04a6a); K.person(1, 27.5, gy(27.5, 24.5), 24.5, Math.PI / 2, 'basket', 0x3a8ad0); W.car.position.set(30, 0, 22); await sleep(dur); },
-    async school(K, s, dur) { K.setShot('road', dur); K.person(0, 26, gy(26, 24), 24, Math.PI, 'basket', 0xe04a6a); K.person(1, 24, gy(24, 23), 23, 0); await sleep(dur); },
-    async spread(K, s, dur) { K.setShot('road', dur); const W = K.W; W.car.position.set(30, 0, 22); const t0 = performance.now(); while (performance.now() - t0 < dur) { W.car.position.z -= .15; await sleep(30); } W.car.position.set(28, 0, 40); },
+    // two children carry buckets of toads from the field to the family car parked on the road
+    async pets(K, s, dur) { const W = K.W; W.car.visible = true; W.car.position.set(28, gy(28, 18), 18); K.shotAt([20.5, 3, 10.5], [26, .8, 17.5], dur);
+      const kids = [K.person(6, 21, gy(21, 15), 15, 0, '', 0xe04a6a), K.person(7, 21.5, gy(21.5, 16.6), 16.6, 0, '', 0x3a8ad0)]; kids.forEach((k, i) => { k.scale.setScalar(.68); k.add(W.buckets[i]); W.buckets[i].position.set(.42, .85, 0); W.buckets[i].scale.setScalar(1.45); W.buckets[i].visible = true; });
+      await Promise.all([K.walk(kids[0], 26.4, 17.2, dur * .75, gy), K.walk(kids[1], 26.4, 18.6, dur * .75, gy)]); kids.forEach(k => k.rotation.y = Math.PI / 2); await sleep(dur * .25); },
+    async school(K, s, dur) { const W = K.W; W.car.visible = true; K.shotAt([20.5, 3, 10.5], [26, .8, 17.5], dur); const kids = [K.person(6, 25.6, gy(25.6, 16.5), 16.5, Math.PI / 2, '', 0xe04a6a), K.person(7, 25.6, gy(25.6, 18), 18, Math.PI / 2, '', 0x3a8ad0)]; kids.forEach((k, i) => { k.scale.setScalar(.68); k.add(W.buckets[i]); W.buckets[i].position.set(.42, .85, 0); W.buckets[i].scale.setScalar(1.45); W.buckets[i].visible = true; }); K.person(0, 24, gy(24, 17.2), 17.2, -Math.PI / 2); await sleep(dur); },
+    // the car with the children and their buckets drives away up the road, past the sign to the next town
+    async spread(K, s, dur) { const W = K.W; W.car.visible = true; W.buckets.forEach(b => b.visible = false); const t0 = performance.now(); let z = 18;
+      while (performance.now() - t0 < dur) { const k = (performance.now() - t0) / dur; z = 18 - 46 * k * k; W.car.position.set(28, gy(28, z), z); K.shotAt([34, 3.4, z + 7.5], [28, 1, z - 2], 400); await sleep(30); } },
     async wet(K, s, dur) { K.setShot('field', dur); K.env.rainTo = 1; K.W.flood = 1; for (let i = 0; i < 12; i++) K.W.strings.push({ x: (R() - .5) * 30, z: (R() - .5) * 24, a: R() * 6, len: 80 }); await sleep(dur); K.W.flood = 0; },
     async win(K, s, dur) { K.setShot('field', dur); await sleep(dur); },
     async lose(K, s, dur) { K.setShot('night', dur); K.env.nightTo = .6; K.W.quolls.forEach(q => { if (!q.dead) { q.dead = .001; K.mark(q.x, gy(q.x, q.z), q.z, .5); } }); await sleep(dur); }

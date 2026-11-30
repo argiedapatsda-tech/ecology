@@ -105,7 +105,7 @@
     },
     view(s) { return { main: s.E, food: s.V, pred: s.Wo }; },
     goals(s) { return [
-      { txt: 'Elk between 5,000 and 12,000 in 2025', ok: s.E >= 5000 && s.E <= 12000, val: s.E.toLocaleString() },
+      { txt: 'Elk between 5,000 and 12,000 in 2025', ok: s.E >= 5000 && s.E <= 12000, val: s.E.toLocaleString(), why: s.E > 12000 ? 'Too many elk: over 12,000 eat the river willows.' : s.E < 5000 ? 'Too few elk: under 5,000.' : '' },
       { txt: 'River willows recover to 50% or more', ok: s.V >= 0.5, val: Math.round(s.V * 100) + '%' },
       { txt: 'At least 40 wolves in the park', ok: s.Wo >= 40, val: s.Wo }
     ]; },

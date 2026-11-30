@@ -55,7 +55,7 @@ function renderAll() {
     if (!f.ready) return `<div class="tile locked"><span class="soon">STAGE 2</span><div class="ph" style="background-image:${IMGURL(f.img)}"><span class="code">${f.code}</span></div><h3>${f.title}</h3><div class="open">${f.place}</div></div>`;
     const solved = st.solved && st.phase === 'closed', chip = !running ? (tid ? 'Ready' : '') : (PH[st.phase] || 'Starting');
     return `<button class="tile ${st.alert && running ? 'alarm' : ''} ${t.away ? 'away' : ''}" onclick="teamPanel('${f.id}')">
-      <div class="ph" style="background-image:${IMGURL(f.img)}"><span class="code">${f.code}</span></div>${t.away ? '<span class="awayb">LEFT THE PAGE</span>' : ''}${solved ? '<span class="solved">SOLVED</span>' : ''}
+      <div class="ph" style="background-image:${IMGURL(f.img)}"><span class="code">${f.code}</span></div>${t.away ? '<span class="awayb">LEFT THE PAGE</span>' : ''}${solved ? '<span class="solved">SOLVED</span>' : st.phase === 'closed' ? '<span class="solved" style="border-color:#f07b5e;color:#f07b5e">FAILED</span>' : ''}
       <h3>${f.title}</h3>
       ${tid ? `<div class="who">${photoOf(tid)}<div class="nm">${esc(nameOf(tid))}</div></div>` : '<div class="open">Open · waiting for a team</div>'}
       ${tid ? `<div class="live"><div class="ln"><span class="chip ${st.phase === 'run' ? 'run' : solved ? 'ok' : ''}">${chip}</span><span>${st.tries ? 'Attempt <b>' + st.tries + '</b>' : ''}</span><span>${st.steps ? 'Step <b>' + st.t + '/' + st.steps + '</b>' : ''}</span></div>${st.emergency ? `<div class="ln" style="color:var(--red);margin-top:4px">${ic('alert')} ${esc(st.emergency)}</div>` : ''}<canvas data-tid="${tid}"></canvas></div>` : ''}
@@ -65,7 +65,7 @@ function renderAll() {
   const free = Object.keys(TEAMS).filter(tid => !TEAMS[tid].file);
   $('free').innerHTML = free.length ? `<b>Still choosing:</b> ${free.map(tid => `<span>${esc(nameOf(tid))}</span>`).join('')}` : '';
   $('sTeams').textContent = Object.keys(TEAMS).length; $('sFiles').textContent = Object.keys(FILES_).length;
-  $('sSolved').textContent = Object.values(TEAMS).filter(t => t.status && t.status.phase === 'closed').length;
+  $('sSolved').textContent = Object.values(TEAMS).filter(t => t.status && t.status.phase === 'closed' && t.status.solved).length;
   if ($('vHall').classList.contains('on')) renderHall();
 }
 function spark(c, arr) {
@@ -82,11 +82,11 @@ function renderHall() {
 function checkAway() { for (const tid in TEAMS) { const a = !!TEAMS[tid].away; if (a && !prevAway[tid]) { toast(`${ic('alert')} <b>${esc(nameOf(tid))}</b> left the page`); sfx('alarm'); } prevAway[tid] = a; } }
 function onLog() {
   const items = Object.entries(LOG).sort((a, b) => a[1].at - b[1].at);
-  $('log').innerHTML = items.map(([k, e]) => `${new Date(e.at).toLocaleTimeString()} · ${esc(nameOf(e.tid))} · ${({ left: 'left the page', solved: 'SOLVED attempt ' + e.tries, failed: 'failed attempt ' + e.tries, closed: 'closed the case ' + '★'.repeat(e.stars || 1) })[e.kind] || e.kind}`).reverse().join('<br>') || 'Nothing yet.';
+  $('log').innerHTML = items.map(([k, e]) => `${new Date(e.at).toLocaleTimeString()} · ${esc(nameOf(e.tid))} · ${({ left: 'left the page', solved: 'SOLVED attempt ' + e.tries, failed: 'FAILED the case', closed: 'closed the case ' + '★'.repeat(e.stars || 1) })[e.kind] || e.kind}`).reverse().join('<br>') || 'Nothing yet.';
   for (const [k, e] of items) {
     if (seenLog.has(k)) continue; seenLog.add(k); if (firstLog) continue;
-    if (e.kind === 'closed') celebrate(e.tid);
-    if (e.kind === 'failed') toast(`<b>${esc(nameOf(e.tid))}</b> failed attempt ${e.tries}. Trying again…`);
+    if (e.kind === 'closed' && e.solved !== false) celebrate(e.tid);
+    if (e.kind === 'failed') toast(`<b>${esc(nameOf(e.tid))}</b> failed the case. They go to the debrief.`);
   }
   firstLog = false;
 }

@@ -155,15 +155,15 @@ function saveAnswer(key, val) { DB.set(P(`answers/${TID}/${key}`), { ...val, at:
 // =====================================================================================
 //                                   THE CASE
 // =====================================================================================
-let CID = null, C = null, INFO = null, SC = null, ctl = {}, S = null, hist = null, series = null, attempts = [], fired = {}, speed = 1, phase = '', tries = 0, fails = 0, qR = 0, qN = 0, predPick = null, lastPred = null, running = false, flags = {}, qIndex = 0, westMax = 0;
+let won = false, CID = null, C = null, INFO = null, SC = null, ctl = {}, S = null, hist = null, series = null, attempts = [], fired = {}, speed = 1, phase = '', tries = 0, fails = 0, qR = 0, qN = 0, predPick = null, lastPred = null, running = false, flags = {}, qIndex = 0, westMax = 0;
 const PHASE = { brief: 'Case file', observe: 'History replay', plan: 'Plan your moves', run: 'Live', result: 'Results', debrief: 'Debrief' };
-function setPhase(p) { phase = p; if (INFO && $('gLegend')) setTimeout(() => { $('gLegend').innerHTML = legendHtml(false); }, 0); $('cPhase').textContent = PHASE[p] || p; $('cPhase').classList.toggle('live', p === 'run' || p === 'observe'); report({ phase: p, tries }, true); }
+function setPhase(p) { phase = p; if (INFO && $('gLegend')) setTimeout(() => { $('gLegend').innerHTML = legendHtml(false); saysLast = ''; graphSays(); }, 0); $('cPhase').textContent = PHASE[p] || p; $('cPhase').classList.toggle('live', p === 'run' || p === 'observe'); report({ phase: p, tries }, true); }
 const ctxNow = () => ({ phase, ctl, flags, t: S ? S.t : 0 });
 function feedUpdate() { if (SC && S) VIEW().update(S, ctxNow()); }
 async function moment(spec, extra) { if (!SC || !spec) return; if (spec.captionFn) spec = { ...spec, caption: spec.captionFn(ctl, S, flags) }; if (spec.flags) Object.assign(flags, spec.flags); if (spec.flag) flags[spec.flag[0]] = S.t + spec.flag[1]; await VIEW().moment({ ...spec, ...(extra || {}) }); feedUpdate(); }
 
 function openCase(id) {
-  CID = id; C = ENGINE.CASES[id]; INFO = CI[id]; SC = (window.SCENES || {})[id] || null; ctl = {}; attempts = []; tries = 0; fails = 0; qR = 0; qN = 0; hist = null; lastPred = null; speed = 1; flags = {}; qIndex = 0;
+  won = false; CID = id; C = ENGINE.CASES[id]; INFO = CI[id]; SC = (window.SCENES || {})[id] || null; ctl = {}; attempts = []; tries = 0; fails = 0; qR = 0; qN = 0; hist = null; lastPred = null; speed = 1; flags = {}; qIndex = 0;
   $('cCode').textContent = INFO.code; $('cTitle').textContent = INFO.title; $('cTries').style.display = 'none';
   $('cTeam').innerHTML = `${teamPhoto(TID)}<span>${esc(NAMES.join(' · '))}</span>`;
   $('vUnit').textContent = INFO.mainUnit; $('gNote').textContent = '';
@@ -349,15 +349,15 @@ async function result() {
   DB.push(P('log'), { tid: TID, kind: ok ? 'solved' : 'failed', tries, at: DB.now() });
   report({ last: ok ? 'solved' : 'failed', solved: ok, tries }, true);
   if (ok) {
-    lastPred = predOk; closeModal(); if (SC) await moment(SC.win, { dur: 5200 });
+    won = true; lastPred = predOk; closeModal(); if (SC) await moment(SC.win, { dur: 5200 });
     modal({ tag: 'Results', photo: null, body: `<div class="bigword" style="color:var(--teal)">MISSION COMPLETE</div><p>All goals reached. One last step: the debrief.</p><div class="foot"><button class="btn" id="rGo">DEBRIEF ${ic('play')}</button></div>` });
     stamp('SOLVED', '#4fc3ae'); sfx('win'); $('rGo').onclick = () => { closeModal(); debrief(); };
   } else {
-    fails++; $('rWord').textContent = 'MISSION FAILED'; $('rWord').style.color = 'var(--coral)';
+    won = false; lastPred = predOk; fails++; $('rWord').textContent = 'MISSION FAILED'; $('rWord').style.color = 'var(--coral)';
     const bad = goals.findIndex(g => !g.ok);
     closeModal(); if (SC) await moment(SC.lose, { dur: 4600 });
-    modal({ tag: 'Results', photo: null, body: `<div style="display:flex;gap:16px;align-items:center"><div style="width:150px;flex:none;transform:rotate(-4deg);background:#f4f1ea;padding:6px 6px 22px;position:relative">${teamPhoto(TID)}<span style="position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-14deg);border:3px solid #c0392b;color:#c0392b;font-weight:800;font-family:var(--mono);padding:2px 6px;background:rgba(244,241,234,.7)">FAILED</span></div><div><div class="bigword" style="color:var(--coral)">MISSION FAILED</div><p>Attempt ${tries}. Even real rangers fail before they get it right.</p></div></div><p><b style="color:var(--amb)">Field tip:</b> ${INFO.hints[bad]}</p><div class="foot"><button class="btn" id="rGo">${ic('back')} CHANGE THE PLAN</button></div>` });
-    stamp('FAILED', '#f07b5e'); sfx('lose'); $('rGo').onclick = () => { closeModal(); plan(); };
+    modal({ tag: 'Results', photo: null, body: `<div style="display:flex;gap:16px;align-items:center"><div class="failsnap">${teamPhoto(TID)}<span style="position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-14deg);border:3px solid #c0392b;color:#c0392b;font-weight:800;font-family:var(--mono);padding:2px 6px;background:rgba(244,241,234,.7)">FAILED</span></div><div><div class="bigword" style="color:var(--coral)">MISSION FAILED</div><p>This was your one chance. The case is closed, but you can still learn from it: look at what went wrong below.</p></div></div><div class="goalchk">${goals.map(g => `<div class="${g.ok ? 'ok' : 'no'}"><b>${g.ok ? '✓' : '✗'}</b><span>${g.txt}${g.val !== undefined ? ` <em>(you got ${g.val})</em>` : ''}${!g.ok && g.why ? `<br><strong>${g.why}</strong>` : ''}</span></div>`).join('')}</div><p><b style="color:var(--amb)">Field tip:</b> ${INFO.hints[bad]}</p><div class="foot"><button class="btn" id="rGo">DEBRIEF ${ic('play')}</button></div>` });
+    stamp('FAILED', '#f07b5e'); sfx('lose'); $('rGo').onclick = () => { closeModal(); debrief(); };
   }
 }
 async function debrief() {
@@ -374,21 +374,22 @@ async function debrief() {
 }
 function caseFile() {
   const qOk = qN ? qR / qN : 0, stars = 1 + (lastPred ? 1 : 0) + (qOk >= 0.75 ? 1 : 0), f = FILE(CID);
-  report({ phase: 'closed', solved: true, stars, tries, q: `${qR}/${qN}`, plan: planText() }, true);
-  DB.push(P('log'), { tid: TID, kind: 'closed', stars, at: DB.now() });
+  report({ phase: 'closed', solved: won, stars, tries, q: `${qR}/${qN}`, plan: planText() }, true);
+  DB.push(P('log'), { tid: TID, kind: 'closed', solved: won, stars, at: DB.now() });
   VIEW().unmount(); go('file'); $('fileBg').style.backgroundImage = IMGURL(INFO.img);
   const head = { herd: 'Rangers save the divided herd', island: 'Island herd saved from starvation', paddy: 'Rice saved from the pink egg invasion', dugong: 'Trang dugongs saved', dengue: 'Bangkok beats the dengue season', wolves: 'Wolves bring Yellowstone back', lynx: 'Lynx survive the fur trade', toads: 'Quolls survive the toad army', locust: 'Harvest saved from the swarm', starfish: 'Reef saved from the starfish' }[CID] || 'Case solved';
+  const lostHead = { herd: 'West herd lost behind the highway', island: 'Island herd starves', paddy: 'Snails win the rice field', dugong: 'Trang dugongs disappear', dengue: 'Dengue season hits Bangkok hard', wolves: 'Yellowstone plan falls short', lynx: 'Fur trade wipes out the lynx', toads: 'Toad army beats the quolls', locust: 'Swarm eats the harvest', starfish: 'Starfish strip the reef' }[CID] || 'Case failed';
   const d = new Date();
   $('paper').innerHTML = `<div class="mast"><span>${d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</span><b>THE RANGER TIMES</b><span>${f.code} · special edition</span></div>
-    <div class="head">${head}!</div>
-    <div class="cols"><div class="pimg">${teamPhoto(TID)}<span class="pstamp" style="color:#1f7a5c;border-color:#1f7a5c">SOLVED</span><div class="cap">Rangers ${esc(NAMES.join(', '))} after closing ${f.code}, “${INFO.title}”.</div></div>
-    <div><p><b>${esc(f.place)}.</b> A team of three rangers solved the case of ${esc(INFO.title.toLowerCase())} after ${tries} attempt${tries > 1 ? 's' : ''}. Their winning plan: ${esc(planText().toLowerCase())}.</p>
+    <div class="head">${won ? head + '!' : lostHead}</div>
+    <div class="cols"><div class="pimg">${teamPhoto(TID)}<span class="pstamp" style="color:${won ? '#1f7a5c' : '#b03a2e'};border-color:${won ? '#1f7a5c' : '#b03a2e'}">${won ? 'SOLVED' : 'FAILED'}</span><div class="cap">Rangers ${esc(NAMES.join(', '))} after closing ${f.code}, “${INFO.title}”.</div></div>
+    <div><p><b>${esc(f.place)}.</b> ${won ? `A team of three rangers solved the case of ${esc(INFO.title.toLowerCase())}. Their winning plan: ${esc(planText().toLowerCase())}.` : `A team of three rangers tried to solve the case of ${esc(INFO.title.toLowerCase())}, but their plan did not reach every goal. Their plan: ${esc(planText().toLowerCase())}. They learned what went wrong for next time.`}</p>
     <p>Before they ran it, the team predicted the graph would show “${CURVES[predPick] ? CURVES[predPick][0].replace(/\s*\(.*\)/, '').toLowerCase() : '?'}”. ${lastPred ? 'They were right.' : 'The real curve surprised them.'} They answered ${qR} of ${qN} investigation questions correctly.</p>
     <canvas id="fileGraph"></canvas></div></div>
-    <div class="stats"><div>Mission<b>Solved</b></div><div>Attempts<b>${tries}</b></div><div>Prediction<b>${lastPred ? 'Correct' : 'Missed'}</b></div><div>Stars<b>${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</b></div></div>`;
+    <div class="stats"><div>Mission<b>${won ? 'Solved' : 'Failed'}</b></div><div>Prediction<b>${lastPred ? 'Correct' : 'Missed'}</b></div><div>Stars<b>${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</b></div></div>`;
   $('fileRep').innerHTML = INFO.reporter.map(r => `<li>${r}</li>`).join('');
   const c = $('fileGraph'), dp = devicePixelRatio || 1; c.width = c.offsetWidth * dp; c.height = c.offsetHeight * dp; drawGraph(c, true, false, true);   // offset size: the paper is still animating (scaled)
-  stamp('CASE CLOSED', '#f2b544'); sfx('win');
+  stamp('CASE CLOSED', won ? '#f2b544' : '#f07b5e'); sfx(won ? 'win' : 'lose');
   fetch('media/credits.json').then(r => r.json()).then(cr => { $('credits').innerHTML = Object.values(cr).map(x => `${esc(x.title)} — ${esc(x.author)}, ${esc(x.license)}, Wikimedia Commons`).join('<br>') + '<br>Night raid and overpass pictures: AI-generated illustrations (FLUX.1), not real photographs.'; }).catch(() => {});
 }
 
@@ -412,34 +413,34 @@ function renderGauges() { if (!S) return; let h = '';
 function legend() {
   const L = { island: [['#f2b544', 'reindeer'], ['#ff5a4a', 'wolves']], paddy: [['#ffd23a', 'snails'], ['#79d36b', 'frogs'], ['#f4efe2', 'ducks']], herd: [['#f2b544', 'west herd'], ['#4fc3ae', 'east herd']] }[CID] || [['#f2b544', INFO.mainName]];
   $('vLegend').innerHTML = L.map(([c, t]) => `<span><i style="background:${c}"></i>${t}</span>`).join('') + `<span>${INFO.dotLabel}</span>`;
-  $('gLegend').innerHTML = legendHtml(false);
+  $('gLegend').innerHTML = legendHtml(false); const G = GUIDE[CID] || {}; if ($('gTitle')) $('gTitle').textContent = G.mainS ? `${G.mainS} and ${G.secondS.toLowerCase()}` : 'Population over time'; saysLast = ''; graphSays();
 }
 
 // ---------------- plain-language graph guide (one per case) ----------------
 const GUIDE = {
-  island: { main: 'Reindeer', mainTxt: 'how many reindeer live on the island', second: 'Lichen left %', secondTxt: 'how much of the island is still covered in lichen, the reindeer\'s only winter food. 100% = the whole island.' },
-  paddy: { main: 'Snails per m²', mainTxt: 'how many golden apple snails there are in one square metre of your field', second: 'Rice left %', secondTxt: 'how much of the rice crop is still standing. 100% = a perfect field.' },
-  herd: { main: 'West herd', mainTxt: 'how many elephants live in the small WEST forest (the herd you must save)', second: 'Food in west forest %', secondTxt: 'how much food the small west forest still has for its elephants.', other: 'East herd', otherTxt: 'how many elephants live in the big EAST forest across the highway (read it on the left scale too).' },
-  dugong: { main: 'Dugongs', mainTxt: 'how many dugongs live in the bay', second: 'Seagrass %', secondTxt: 'how much of the sea floor is covered in seagrass, the dugongs\' only food.' },
-  dengue: { main: 'Mosquitoes', mainTxt: 'how many mosquitoes there are (the mosquito index: 0 = almost none, 700 = a huge outbreak)', second: 'Standing water %', secondTxt: 'how much still water there is in jars, tyres and pots, where mosquitoes lay their eggs. Rain makes it go up.' },
-  wolves: { main: 'Elk', mainTxt: 'how many elk live in the park', second: 'Willows %', secondTxt: 'how many willow trees are still growing along the river. Elk eat them.' },
-  lynx: { main: 'Hares (millions)', mainTxt: 'how many snowshoe hares there are, in millions', second: 'Lynx (thousands)', secondTxt: 'how many lynx there are, in thousands. Lynx eat hares, so watch this line follow the hare line.' },
-  toads: { main: 'Cane toads', mainTxt: 'how many cane toads live in the valley', second: 'Quolls left %', secondTxt: 'how many of the quolls (small native hunters) are still alive. They die when they eat a poisonous toad.' },
-  locust: { main: 'Locust swarm', mainTxt: 'how big the locust swarm is (the swarm index: 0 = no swarm)', second: 'Crops left %', secondTxt: 'how much of the farm crops are still in the fields.' },
-  starfish: { main: 'Starfish per hectare', mainTxt: 'how many crown-of-thorns starfish there are on each hectare of reef', second: 'Coral %', secondTxt: 'how much living coral is left on the reef. Starfish eat coral.' }
+  island: { mainS: 'Reindeer', secondS: 'Lichen', idea: 'More reindeer eat more lichen. When the lichen runs out, the reindeer starve.', main: 'Reindeer', mainTxt: 'how many reindeer live on the island', second: 'Lichen left %', secondTxt: 'how much of the island is still covered in lichen, the reindeer\'s only winter food. 100% = the whole island.' },
+  paddy: { mainS: 'Snails', secondS: 'Rice', idea: 'More snails eat more rice. Fewer snails = the rice is safe.', main: 'Snails per m²', mainTxt: 'how many golden apple snails there are in one square metre of your field', second: 'Rice left %', secondTxt: 'how much of the rice crop is still standing. 100% = a perfect field.' },
+  herd: { mainS: 'West herd', secondS: 'Food', idea: 'The west herd is stuck in a small forest. When its food runs low, the herd gets smaller.', main: 'West herd', mainTxt: 'how many elephants live in the small WEST forest (the herd you must save)', second: 'Food in west forest %', secondTxt: 'how much food the small west forest still has for its elephants.', other: 'East herd', otherTxt: 'how many elephants live in the big EAST forest across the highway (read it on the left scale too).' },
+  dugong: { mainS: 'Dugongs', secondS: 'Seagrass', idea: 'Dugongs only eat seagrass. Less seagrass = fewer dugongs.', main: 'Dugongs', mainTxt: 'how many dugongs live in the bay', second: 'Seagrass %', secondTxt: 'how much of the sea floor is covered in seagrass, the dugongs\' only food.' },
+  dengue: { mainS: 'Mosquitoes', secondS: 'Standing water', idea: 'More still water = more places to lay eggs = more mosquitoes.', main: 'Mosquitoes', mainTxt: 'how many mosquitoes there are (the mosquito index: 0 = almost none, 700 = a huge outbreak)', second: 'Standing water %', secondTxt: 'how much still water there is in jars, tyres and pots, where mosquitoes lay their eggs. Rain makes it go up.' },
+  wolves: { mainS: 'Elk', secondS: 'Willows', idea: 'More elk eat more willows. Fewer elk = the willows grow back.', main: 'Elk', mainTxt: 'how many elk live in the park', second: 'Willows %', secondTxt: 'how many willow trees are still growing along the river. Elk eat them.' },
+  lynx: { mainS: 'Hares', secondS: 'Lynx', idea: 'Lynx eat hares. More hares → more lynx (a bit later). Fewer hares → fewer lynx.', main: 'Hares (millions)', mainTxt: 'how many snowshoe hares there are, in millions', second: 'Lynx (thousands)', secondTxt: 'how many lynx there are, in thousands. Lynx eat hares, so watch this line follow the hare line.' },
+  toads: { mainS: 'Cane toads', secondS: 'Quolls', idea: 'More cane toads = more quolls eat them and die. Fewer toads = quolls survive.', main: 'Cane toads', mainTxt: 'how many cane toads live in the valley', second: 'Quolls left %', secondTxt: 'how many of the quolls (small native hunters) are still alive. They die when they eat a poisonous toad.' },
+  locust: { mainS: 'Locust swarm', secondS: 'Crops', idea: 'A bigger swarm eats more crops. Smaller swarm = crops are saved.', main: 'Locust swarm', mainTxt: 'how big the locust swarm is (the swarm index: 0 = no swarm)', second: 'Crops left %', secondTxt: 'how much of the farm crops are still in the fields.' },
+  starfish: { mainS: 'Starfish', secondS: 'Coral', idea: 'Starfish eat coral. More starfish = less coral.', main: 'Starfish per hectare', mainTxt: 'how many crown-of-thorns starfish there are on each hectare of reef', second: 'Coral %', secondTxt: 'how much living coral is left on the reef. Starfish eat coral.' }
 };
 function histName() { return CID === 'lynx' ? 'Light trapping' : 'No rangers'; }
 function rightTick(g) { return CID === 'lynx' ? Math.round(g * 25 / 4) + 'k' : g * 25 + '%'; }
 function graphGuide() {
   const G = GUIDE[CID]; if (!G) return;
-  infoCard({ tag: 'How to read the graph', title: 'How to read the graph', btn: 'GOT IT', body: `<div style="font-size:16px;line-height:1.5">
-    <p><span style="display:inline-block;width:26px;height:4px;background:#f2b544;vertical-align:middle;margin-right:8px;border-radius:2px"></span><b>Gold line, ${G.main}:</b> ${G.mainTxt}. This is <b>your team's simulation</b>. Read it on the <b>left</b> numbers.</p>
-    ${hist ? `<p><span style="display:inline-block;width:26px;height:4px;background:#c3cac4;vertical-align:middle;margin-right:8px;border-radius:2px"></span><b>Grey line, ${histName()}:</b> ${CID === 'lynx' ? 'what really happened in the fur-trade years, with light trapping' : 'what really happened when nobody did anything'}. Compare: if your gold line ends better than the grey line, your plan worked.</p>` : ''}
-    ${G.other ? `<p><span style="display:inline-block;width:26px;height:4px;background:#f07b5e;vertical-align:middle;margin-right:8px;border-radius:2px"></span><b>Red line, ${G.other}:</b> ${G.otherTxt}</p>` : ''}
-    <p><span style="display:inline-block;width:26px;height:0;border-top:4px dashed #4fc3ae;vertical-align:middle;margin-right:8px"></span><b>Teal dashed line, ${G.second}:</b> ${G.secondTxt} Read it on the <b>right</b> numbers (teal).</p>
-    <p style="color:var(--mut);font-size:14px">Faint gold lines are your team's earlier tries. Red triangles at the top mark disasters and emergencies.</p></div>` });
+  infoCard({ tag: 'How to read the graph', title: 'How to read the graph', btn: 'GOT IT', body: `<div style="font-size:17px;line-height:1.55">
+    <p>There are only <b>two lines</b>:</p>
+    <p><span style="display:inline-block;width:30px;height:5px;background:#f2b544;vertical-align:middle;margin-right:8px;border-radius:3px"></span><b style="color:#f2b544">${G.mainS}</b> = ${G.mainTxt}.</p>
+    <p><span style="display:inline-block;width:30px;height:5px;background:#4fc3ae;vertical-align:middle;margin-right:8px;border-radius:3px"></span><b style="color:#4fc3ae">${G.secondS}</b> = ${G.secondTxt}</p>
+    <p style="background:rgba(242,181,68,.1);border-left:4px solid #f2b544;padding:10px 12px;border-radius:6px"><b>What to look for:</b> do the two lines move the same way or opposite ways?<br>${G.idea}</p>
+    <p style="color:var(--mut);font-size:14px">The words above the graph tell you if each line is going up or down right now. After your run, a grey dashed line shows what happens with no rangers, so you can compare.</p></div>` });
 }
-function legendHtml(big) { return `<span><i style="background:var(--amb)"></i>${big ? 'Your winning run' : phase === 'observe' ? 'History replay' : 'Your run'}</span>${hist ? `<span><i style="background:#c3cac4"></i>${histName()} (real history)</span>` : ''}<span><i style="background:var(--teal)"></i>${(GUIDE[CID] || {}).second || INFO.foodName} (right scale)</span>${CID === 'herd' ? '<span><i style="background:var(--coral)"></i>East herd</span>' : ''}${INFO.real ? '<span><b style="color:#fff">◆</b> real count</span>' : ''}`; }
+function legendHtml(big) { const G = GUIDE[CID] || {}; return `<span><i style="background:var(--amb)"></i>${G.mainS || INFO.mainName}</span><span><i style="background:var(--teal)"></i>${G.secondS || INFO.foodName}</span>${hist && (big || phase === 'result' || phase === 'debrief') ? '<span><i style="background:#c3cac4"></i>No rangers</span>' : ''}`; }
 function renderLive() {
   const v = C.view(S); $('vN').textContent = CID === 'paddy' || (shownN < 100 && shownN % 1) ? shownN.toFixed(1) : fmt(shownN);
   $('vYear').textContent = CID === 'paddy' ? `MONTH ${S.t} · CROP ${Math.min(3, Math.floor(Math.max(0, S.t - 1) / 4) + 1)}` : C.months ? `${C.months[Math.min(11, S.t)].toUpperCase()} · MONTH ${S.t}` : C.unit === 'Month' ? `MONTH ${S.t}` : `${C.unit.toUpperCase()} ${C.year0 + S.t}`;
@@ -455,40 +456,42 @@ window.addEventListener('resize', () => { if ($('case').classList.contains('on')
 function drawAll(live) { drawGraph($('graph'), false, live); }
 function drawGraph(c, big, live, paper) {
   if (!C || !c.width) return; const ctx = c.getContext('2d'), d = devicePixelRatio || 1, W = c.width, H = c.height; ctx.clearRect(0, 0, W, H);
-  const ink = paper ? '#3a342a' : '#9aa59d', grid = paper ? 'rgba(0,0,0,.1)' : 'rgba(255,255,255,.07)';
-  const L = 50 * d, Rm = 40 * d, T = 22 * d, B = 30 * d, pw = W - L - Rm, ph = H - T - B, n = C.steps;
+  // SIMPLE graph: only two lines (the animal + the thing it depends on). Grey "No rangers" line only on the finished result.
+  const G = GUIDE[CID] || {}, ink = paper ? '#3a342a' : '#9aa59d', grid = paper ? 'rgba(0,0,0,.1)' : 'rgba(255,255,255,.07)';
+  const GOLD = paper ? '#b8860b' : '#f2b544', TEAL = paper ? '#1f8a78' : '#4fc3ae', GREY = paper ? '#9a9f9b' : 'rgba(195,202,196,.55)';
+  const showHist = hist && (big || phase === 'result' || phase === 'debrief');
+  const L = 46 * d, Rm = 92 * d, T = 16 * d, B = 26 * d, pw = W - L - Rm, ph = H - T - B, n = C.steps;
   const cur = series ? series.main.slice() : []; if (live && cur.length) cur[cur.length - 1] = shownN;
-  const OTHER = CID === 'herd', all = [...cur, ...(hist ? hist.main : []), ...attempts.flat(), ...(OTHER && series ? series.other : []), ...(OTHER && hist ? hist.other : []), ...(INFO.real ? INFO.real.map(r => r[1]) : [])];
+  const all = [...cur, ...(showHist ? hist.main : [])];
   let ymax = Math.max(10, ...all) * 1.1; if (CID === 'paddy') ymax = Math.max(ymax, 50);
-  { const raw = ymax / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / mag, st = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find(x => x >= n - 1e-9) * mag; ymax = st * 4; }   // round numbers on the scale
-  const X = i => L + pw * i / n, Y = v => T + ph * (1 - v / ymax), Yp = p => T + ph * (1 - p);
-  ctx.font = `${11 * d}px -apple-system,Segoe UI,sans-serif`; ctx.lineWidth = 1 * d;
-  for (let g = 0; g <= 4; g++) { const v = ymax * g / 4, y = Y(v); ctx.strokeStyle = grid; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(W - Rm, y); ctx.stroke(); ctx.fillStyle = ink; ctx.textAlign = 'right'; ctx.fillText(CID === 'paddy' ? Math.round(v) : fmt(v), L - 6 * d, y + 4 * d); ctx.fillStyle = 'rgba(79,195,174,.8)'; ctx.textAlign = 'left'; ctx.fillText(rightTick(g), W - Rm + 6 * d, Yp(g / 4) + 4 * d); }
-  { const G = GUIDE[CID] || {}; ctx.font = `700 ${10.5 * d}px -apple-system,Segoe UI,sans-serif`; ctx.fillStyle = paper ? '#8a6a1a' : '#f2b544'; ctx.textAlign = 'left'; ctx.fillText('↑ ' + (G.main || INFO.mainName), 4 * d, 11 * d); ctx.fillStyle = 'rgba(79,195,174,.95)'; ctx.textAlign = 'right'; ctx.fillText((G.second || INFO.foodName) + ' ↑', W - 4 * d, 11 * d); ctx.font = `${11 * d}px -apple-system,Segoe UI,sans-serif`; }
+  { const raw = ymax / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / mag, st = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find(x => x >= m - 1e-9) * mag; ymax = st * 4; }
+  const X = i => L + pw * i / n, Y = v => T + ph * (1 - v / ymax), Yp = p => T + ph * (1 - Math.max(0, Math.min(1, p)));
+  ctx.font = `${10.5 * d}px -apple-system,Segoe UI,sans-serif`; ctx.lineWidth = 1 * d;
+  for (let g = 0; g <= 4; g++) { const v = ymax * g / 4, y = Y(v); ctx.strokeStyle = grid; ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(W - Rm, y); ctx.stroke(); ctx.fillStyle = paper ? '#8a6a1a' : 'rgba(242,181,68,.7)'; ctx.textAlign = 'right'; ctx.fillText(CID === 'paddy' ? Math.round(v) : fmt(v), L - 6 * d, y + 4 * d); }
   ctx.fillStyle = ink; ctx.textAlign = 'center'; const stepL = n > 15 ? 5 : n > 8 ? 2 : 1;
   for (let i = 0; i <= n; i += stepL) ctx.fillText(C.unit === 'Month' ? (C.months ? C.months[i % 12] : 'M' + i) : (C.year0 + i), X(i), H - B + 16 * d);
-  if (CID === 'paddy') { [4, 8].forEach(m => { ctx.strokeStyle = grid; ctx.setLineDash([3 * d, 4 * d]); ctx.beginPath(); ctx.moveTo(X(m), T); ctx.lineTo(X(m), H - B); ctx.stroke(); ctx.setLineDash([]); }); }
-  const line = (arr, col, w, dash, glow, scaleP) => { if (!arr || arr.length < 1) return; ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w * d; ctx.lineJoin = 'round'; if (dash) ctx.setLineDash(dash.map(x => x * d)); if (glow && !paper) { ctx.shadowColor = col; ctx.shadowBlur = 12 * d; } ctx.beginPath(); arr.forEach((v, i) => { const y = scaleP ? Yp(Math.max(0, Math.min(1, v))) : Y(v); i ? ctx.lineTo(X(i), y) : ctx.moveTo(X(i), y); }); ctx.stroke(); ctx.restore(); };
-  if (hist && !big && phase !== 'observe') line(hist.food, 'rgba(79,195,174,.25)', 1.5, [3, 4], false, true);
-  if (series) line(series.food, '#4fc3ae', 2, [7, 5], false, true);
-  if (hist && phase !== 'observe') { line(hist.main, paper ? '#8a8f8b' : '#c3cac4', 2.6, null); if (CID === 'herd') line(hist.other, 'rgba(240,123,94,.35)', 1.5, [2, 4]); }
-  if (!big) attempts.forEach(a => line(a, 'rgba(242,181,68,.22)', 1.5));
-  if (CID === 'herd' && series) line(series.other, '#f07b5e', 2);
-  if (cur.length) { if (!paper) { const grad = ctx.createLinearGradient(0, T, 0, H - B); grad.addColorStop(0, 'rgba(242,181,68,.28)'); grad.addColorStop(1, 'rgba(242,181,68,0)'); ctx.beginPath(); cur.forEach((v, i) => i ? ctx.lineTo(X(i), Y(v)) : ctx.moveTo(X(i), Y(v))); ctx.lineTo(X(cur.length - 1), Y(0)); ctx.lineTo(X(0), Y(0)); ctx.fillStyle = grad; ctx.fill(); } line(cur, paper ? '#b8860b' : '#f2b544', 3.2, null, true); const li = cur.length - 1; ctx.beginPath(); ctx.arc(X(li), Y(cur[li]), 5 * d, 0, 7); ctx.fillStyle = paper ? '#3a342a' : '#fff'; ctx.fill(); }
-  if (INFO.real && (hist || phase === 'observe')) { INFO.real.forEach(([i, v]) => { const x = X(i), y = Y(v); ctx.fillStyle = paper ? '#3a342a' : '#fff'; ctx.beginPath(); ctx.moveTo(x, y - 6 * d); ctx.lineTo(x + 6 * d, y); ctx.lineTo(x, y + 6 * d); ctx.lineTo(x - 6 * d, y); ctx.closePath(); ctx.fill(); if (big || i === 19) { ctx.font = `${10.5 * d}px -apple-system,sans-serif`; ctx.textAlign = 'left'; ctx.fillText(fmt(v) + ' (real)', x + 8 * d, y - 6 * d); } }); }
-  const evs = [...(series ? series.ev : [])]; ctx.font = `${10.5 * d}px -apple-system,sans-serif`; ctx.textAlign = 'center';
-  evs.forEach(([i, name], k) => { const x = X(i), good = /harvest (7|8|9|10)\d/.test(name); ctx.fillStyle = good ? '#4fc3ae' : '#f07b5e'; ctx.beginPath(); ctx.moveTo(x - 5 * d, T - 14 * d); ctx.lineTo(x + 5 * d, T - 14 * d); ctx.lineTo(x, T - 6 * d); ctx.closePath(); ctx.fill(); if (big || CID === 'paddy') { ctx.fillText(name, Math.min(W - Rm - 20 * d, Math.max(L + 20 * d, x)), T + 8 * d + (k % 2) * 12 * d); } });
-  // names written at the end of each line, so nobody has to match colours with the legend
-  { const G = GUIDE[CID] || {}, tags = []; ctx.font = `700 ${10.5 * d}px -apple-system,Segoe UI,sans-serif`;
-    const at = (arr, scaleP) => { if (!arr || !arr.length) return null; const k = arr.length - 1, v = arr[k]; return [X(k), scaleP ? Yp(Math.max(0, Math.min(1, v))) : Y(v)]; };
-    if (cur.length) tags.push([at(cur), paper ? '#8a6a1a' : '#f2b544', big ? 'Your plan' : phase === 'observe' ? 'What happened' : 'Your plan']);
-    if (hist && !big && phase !== 'observe') tags.push([at(hist.main), paper ? '#6f746f' : '#c3cac4', histName()]);
-    if (series && series.food.length) tags.push([at(series.food, true), '#4fc3ae', G.second || INFO.foodName]);
-    if (CID === 'herd' && series && series.other.length) tags.push([at(series.other), '#f07b5e', 'East herd']);
-    const placed = []; tags.filter(t => t[0]).forEach(([[x, y], col, txt]) => { let yy = Math.max(T + 8 * d, Math.min(H - B - 4 * d, y - 6 * d)); while (placed.some(p => Math.abs(p - yy) < 13 * d)) yy += 13 * d; placed.push(yy);
-      const w = ctx.measureText(txt).width, xx = Math.max(L + 2 * d, Math.min(x - w - 6 * d, W - Rm - w - 4 * d)); ctx.fillStyle = paper ? 'rgba(255,255,255,.85)' : 'rgba(10,14,12,.78)'; ctx.fillRect(xx - 3 * d, yy - 10 * d, w + 6 * d, 13 * d); ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.fillText(txt, xx, yy); });
-  }
+  const line = (arr, col, w, scaleP, dash) => { if (!arr || arr.length < 1) return; ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = w * d; ctx.lineJoin = ctx.lineCap = 'round'; if (dash) ctx.setLineDash(dash.map(x => x * d)); ctx.beginPath(); arr.forEach((v, i) => { const y = scaleP ? Yp(v) : Y(v); i ? ctx.lineTo(X(i), y) : ctx.moveTo(X(i), y); }); ctx.stroke(); ctx.restore(); };
+  const dot = (x, y, col) => { ctx.beginPath(); ctx.arc(x, y, 5.5 * d, 0, 7); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 2 * d; ctx.strokeStyle = paper ? '#fff' : '#0b0f0d'; ctx.stroke(); };
+  if (showHist) line(hist.main, GREY, 2.2, false, [6, 5]);
+  if (series && series.food.length) line(series.food, TEAL, 3.4, true);
+  if (cur.length) line(cur, GOLD, 3.8, false);
+  // name + number at the tip of each line
+  const tags = [];
+  if (cur.length) { const k = cur.length - 1, v = cur[k]; dot(X(k), Y(v), GOLD); tags.push([X(k), Y(v), GOLD, G.mainS || INFO.mainName, CID === 'paddy' || (v < 100 && v % 1) ? v.toFixed(1) : fmt(v)]); }
+  if (series && series.food.length) { const k = series.food.length - 1, v = series.food[k]; dot(X(k), Yp(v), TEAL); tags.push([X(k), Yp(v), TEAL, G.secondS || INFO.foodName, secondVal(v)]); }
+  if (showHist && hist.main.length) { const k = hist.main.length - 1; tags.push([X(k), Y(hist.main[k]), paper ? '#6f746f' : '#c3cac4', 'No rangers', '']); }
+  const placed = []; tags.forEach(([x, y, col, name, val]) => { const y0 = Math.max(T + 10 * d, Math.min(H - B - 4 * d, y + 4 * d)); let yy = y0; for (const o of [0, 1, -1, 2, -2, 3, -3]) { const c2 = Math.max(T + 10 * d, Math.min(H - B - 4 * d, y0 + o * 28 * d)); if (!placed.some(q => Math.abs(q - c2) < 27 * d)) { yy = c2; break; } } placed.push(yy);
+    const xx = x + 10 * d; ctx.textAlign = 'left'; ctx.fillStyle = col; ctx.font = `700 ${12.5 * d}px -apple-system,Segoe UI,sans-serif`; ctx.fillText(name, xx, yy - (val ? 3 * d : 0)); if (val) { ctx.font = `700 ${11.5 * d}px -apple-system,Segoe UI,sans-serif`; ctx.globalAlpha = .85; ctx.fillText(val, xx, yy + 11 * d); ctx.globalAlpha = 1; } });
+  if (c.id === 'graph') graphSays();
 }
+function secondVal(v) { return CID === 'lynx' ? Math.round(Math.max(0, v) * 25) + ' thousand' : Math.round(Math.max(0, Math.min(1, v)) * 100) + '%'; }
+function trendOf(arr, frac) { if (!arr || arr.length < 3) return 0; const k = arr.length - 1, whole = !running || phase === 'result' || phase === 'debrief', a = arr[whole ? 0 : Math.max(0, k - 4)], b = arr[k]; const dlt = frac ? b - a : (b - a) / Math.max(1e-6, Math.abs(a), 1); return dlt > (frac ? .02 : .03) ? 1 : dlt < -(frac ? .02 : .03) ? -1 : 0; }
+let saysLast = '';
+function graphSays() { const el = $('gSays'); if (!el) return; const G = GUIDE[CID] || {};
+  const word = t => t > 0 ? '<span class="up">▲ going up</span>' : t < 0 ? '<span class="dn">▼ going down</span>' : '<span class="st">● about the same</span>';
+  const has = series && series.main.length >= 3, whole = !running || phase === 'result' || phase === 'debrief';
+  const h = (has ? `<div class="now">${whole ? '<span style="color:var(--mut);font-weight:400;margin:0 6px 0 0">From start to end:</span>' : ''}<b style="color:#f2b544">${G.mainS}</b> ${word(trendOf(series.main))}<b style="color:#4fc3ae;margin-left:14px">${G.secondS}</b> ${word(trendOf(series.food, true))}</div>` : '') + `<div class="idea">${G.idea || ''}</div>`;
+  if (h !== saysLast) { el.innerHTML = h; saysLast = h; } }
 
 // ---------------- dot view (cases without camera feeds yet) ----------------
 let dots = [];

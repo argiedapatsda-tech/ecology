@@ -151,6 +151,18 @@ textarea.field{width:100%;font-family:var(--sans);font-size:17px;min-height:84px
 #graphP .gh{display:flex;justify-content:space-between;align-items:baseline;padding:11px 14px 0;gap:8px}
 #graphP h3{font-size:19px}
 #graph{flex:1;width:100%;min-height:0}
+.failsnap{width:150px;flex:none;transform:rotate(-4deg);background:#f4f1ea;padding:6px 6px 22px;position:relative;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+.failsnap img,.failsnap .badge{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.goalchk{margin:12px 0 4px;display:grid;gap:6px;font-size:15px}
+.goalchk div{display:flex;gap:9px;align-items:flex-start;padding:7px 10px;border-radius:8px;background:rgba(255,255,255,.04)}
+.goalchk b{flex:none;width:18px;text-align:center}.goalchk .ok b{color:#7fe08a}.goalchk .no b{color:#ff7a66}.goalchk .no{background:rgba(240,123,94,.1)}
+.goalchk em{color:var(--mut);font-style:normal}.goalchk strong{color:#ffb4a6;font-weight:600}
+#gSays{padding:8px 14px 2px;font-size:14px;line-height:1.4}
+#gSays .now{font-size:15px;margin-bottom:4px}
+#gSays .now span{font-weight:700;margin-left:4px}
+#gSays .up{color:#7fe08a}#gSays .dn{color:#ff7a66}#gSays .st{color:#c9cfca}
+#gSays .idea{color:var(--mut);font-size:13.5px;background:rgba(255,255,255,.04);border-radius:8px;padding:6px 9px}
+.glegend{font-size:13px}
 .glegend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mut);padding:0 14px 9px}
 .glegend i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
 #dock{min-height:120px}
@@ -246,7 +258,7 @@ textarea.field{width:100%;font-family:var(--sans);font-size:17px;min-height:84px
 .paper .pstamp{position:absolute;right:-10px;top:12px;transform:rotate(12deg);font-family:var(--serif);font-weight:700;font-size:34px;padding:2px 14px;border:5px solid;border-radius:8px;letter-spacing:.06em}
 .paper p{font-family:var(--serif);font-size:16.5px;line-height:1.45;margin:0 0 8px;text-align:justify}
 .paper canvas{width:100%;height:200px;display:block;background:#e6dfcf}
-.paper .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;border-top:1px solid #1d1a15;padding-top:8px;font-family:var(--serif)}
+.paper .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;border-top:1px solid #1d1a15;padding-top:8px;font-family:var(--serif)}
 .paper .stats div{font-size:12px;text-transform:uppercase;letter-spacing:.08em}.paper .stats b{display:block;font-size:22px;letter-spacing:0;text-transform:none}
 .badge{display:flex !important;align-items:center;justify-content:center;color:#f2b544;font-family:var(--serif);font-size:42px}
 .credits{margin-top:18px;font-size:11.5px;color:var(--mut);line-height:1.5}

@@ -52,7 +52,7 @@
     view(s) { return { main: s.N, food: s.L, pred: s.W }; },
     goals(s) {
       return [
-        { txt: 'Herd under control in 1974 (300 to 1,500 reindeer)', ok: s.N >= 300 && s.N <= 1500, val: s.N.toLocaleString() },
+        { txt: 'Herd under control in 1974 (300 to 1,500 reindeer)', ok: s.N >= 300 && s.N <= 1500, val: s.N.toLocaleString(), why: s.N > 1500 ? 'Too many reindeer: over 1,500 will eat all the lichen.' : s.N < 300 ? 'Too few reindeer: under 300.' : '' },
         { txt: 'Lichen still covers 35% or more of the island', ok: s.L >= 0.35, val: Math.round(s.L * 100) + '%' },
         { txt: 'No starvation crash (never lose 40% in one year)', ok: s.maxDrop < 0.4 }
       ];
