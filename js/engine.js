@@ -75,7 +75,7 @@
   const paddy = {
     id: 'paddy', steps: 12, unit: 'Month', year0: 1, budget: 8, crops: [4, 8, 12],
     controls: [
-      { id: 'ducks', name: 'Duck flocks', kind: 'step', max: 2, cost: 2, icon: 'duck', fmt: v => v ? v + (v > 1 ? ' flocks' : ' flock') : 'none', tip: 'Ducks walk through the field and eat snails.' },
+      { id: 'ducks', name: 'Duck flocks', kind: 'step', max: 2, cost: 2, icon: 'duck', fmt: v => v ? v + (v > 1 ? ' flocks' : ' flock') : 'none', tip: 'Ducks walk through the field and eat snails. But 2 flocks are too many for young rice: they trample the new seedlings.' },
       { id: 'pick', name: 'Hand-pick egg clusters', kind: 'step', max: 2, cost: 2, icon: 'hand', fmt: v => ['none', 'once a week', 'every day'][v], tip: 'Crush the pink egg clusters before they hatch.' },
       { id: 'spray', name: 'Spray pesticide', kind: 'toggle', cost: 1, icon: 'spray', fmt: v => v ? 'each crop' : 'off', tip: 'Cheap and fast. Kills most snails, but it also kills frogs and poisons any ducks in the field.' },
       { id: 'drain', name: 'Drain the field', kind: 'toggle', cost: 1, icon: 'drop', fmt: v => v ? 'mid-crop' : 'off', tip: 'Snails need water. Drying the field kills many.' }
@@ -84,6 +84,7 @@
     step(s, ctl, R) {
       const m = s.t % 4; // month inside the crop
       if (m === 0) s.Rc = 1; // new rice planted
+      if (s.D >= 2 && m <= 1) s.Rc *= 0.82; // two flocks are too many for young seedlings: they trample and nibble the new rice
       if (ctl.spray && m === 1) { s.S *= 0.15; s.F *= 0.45; if (s.D > 0) { s.poisoned = true; s.D = 0; } }
       if (s.neighbourSpray) { s.F *= 0.6; if (s.D > 0) { s.poisoned = true; s.D = 0; } s.neighbourSpray = false; }
       if (ctl.drain && m === 2) { s.S *= 0.55; s.Rc *= 0.96; }
